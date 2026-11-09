@@ -61,7 +61,7 @@ export default function EditItem({ itemData, onClose, onSuccess }) {
           stock: stokBaru, 
           location: formData.location || '-',
           date: formData.date,
-          status: stokBaru <= 3 ? 'Kritis' : 'Aman'
+          status: stokBaru <= 5 ? 'Kritis' : 'Aman'
         })
         .eq('id', formData.id);
 

@@ -142,7 +142,7 @@ export default function TambahItem({ onClose, onSuccess }) {
             stock: jumlahStok,
             location: formData.location || '-',
             date: formData.date,
-            status: jumlahStok <= 3 ? 'Kritis' : 'Aman',
+            status: jumlahStok <= 5 ? 'Kritis' : 'Aman',
             image: imageUrl,
             deleted_at: null
           }

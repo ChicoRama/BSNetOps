@@ -54,22 +54,18 @@ export default function StokBarang({ role = 'admin' }) {
 
   const handleEditClick = (item) => { setSelectedItem(item); setIsEditOpen(true); };
 
-  const handleSoftDelete = async (item) => {
-    try {
-      const { count } = await supabase.from('request_items').select('*', { count: 'exact', head: true }).eq('kode_barang', item.id);
-      if (count > 0) return toast.error(`TIDAK BISA DIHAPUS!\nBarang "${item.name}" sudah pernah di-request.`, { duration: 3000 });
-
-      setConfirmModal({
-        isOpen: true, title: 'Pindahkan ke Trash?', message: `Pindahkan "${item.name}" ke tempat sampah?`, type: 'warning',
-        onConfirm: async () => {
-          const timestamp = new Date().toISOString();
-          await supabase.from('items').update({ deleted_at: timestamp }).eq('id', item.id);
-          setItems(items.map(i => i.id === item.id ? { ...i, deleted_at: timestamp } : i));
-          toast.success(`Berhasil dipindahkan ke Trash.`);
-          setConfirmModal({ isOpen: false });
-        }
-      });
-    } catch (error) { toast.error('Terjadi kesalahan saat arsip.'); }
+  const handleSoftDelete = (item) => {
+    setConfirmModal({
+      isOpen: true, title: 'Pindahkan ke Trash?', message: `Pindahkan "${item.name}" ke tempat sampah?`, type: 'warning',
+      onConfirm: async () => {
+        const timestamp = new Date().toISOString();
+        const { error } = await supabase.from('items').update({ deleted_at: timestamp }).eq('id', item.id);
+        if (error) { setConfirmModal({ isOpen: false }); return toast.error('Gagal mengarsipkan barang.'); }
+        setItems(items.map(i => i.id === item.id ? { ...i, deleted_at: timestamp } : i));
+        toast.success('Berhasil dipindahkan ke Trash.');
+        setConfirmModal({ isOpen: false });
+      }
+    });
   };
 
   const handleRestore = async (id) => {
@@ -81,12 +77,16 @@ export default function StokBarang({ role = 'admin' }) {
   };
 
   const handleHardDelete = async (item) => {
+    const { count } = await supabase.from('request_items').select('*', { count: 'exact', head: true }).eq('kode_barang', item.id);
+    if (count > 0) {
+      return toast.error(`TIDAK BISA DIHAPUS PERMANEN!\nBarang "${item.name}" sudah pernah di-request.`, { duration: 3000 });
+    }
     setConfirmModal({
       isOpen: true, title: 'Hapus Permanen?', message: `PERINGATAN: "${item.name}" akan dihapus permanen!`, type: 'danger',
       onConfirm: async () => {
         await supabase.from('items').delete().eq('id', item.id);
         setItems(items.filter(i => i.id !== item.id));
-        toast.success(`Dihapus permanen.`);
+        toast.success('Dihapus permanen.');
         setConfirmModal({ isOpen: false });
       }
     });
