@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { X, Check } from 'lucide-react';
-import { supabase } from '../../../../supabaseClient'; 
-import toast from 'react-hot-toast'; 
+import { supabase } from '../../../../supabaseClient';
+import toast from 'react-hot-toast';
 
 export default function EditItem({ itemData, onClose, onSuccess }) {
-  const [formData, setFormData] = useState({ 
-    id: '', 
-    name: '', 
-    category: '', 
+  const [formData, setFormData] = useState({
+    id: '',
+    name: '',
+    category: '',
     restockAmount: '',
-    location: '', 
-    date: '' 
+    location: '',
+    date: ''
   });
-  
+
   const [loading, setLoading] = useState(false);
   const [kategoriList, setKategoriList] = useState([]);
 
@@ -22,7 +22,7 @@ export default function EditItem({ itemData, onClose, onSuccess }) {
         .from('categories')
         .select('name')
         .is('deleted_at', null);
-      
+
       if (!error && data) setKategoriList(data);
     };
     fetchKategori();
@@ -34,9 +34,9 @@ export default function EditItem({ itemData, onClose, onSuccess }) {
         id: itemData.id || '',
         name: itemData.name || '',
         category: itemData.category || '',
-        restockAmount: '', 
+        restockAmount: '',
         location: itemData.location || '',
-        date: itemData.date || '' 
+        date: itemData.date || ''
       });
     }
   }, [itemData]);
@@ -44,21 +44,21 @@ export default function EditItem({ itemData, onClose, onSuccess }) {
   const handleUpdate = async (e) => {
     e.preventDefault();
     setLoading(true);
-    
+
     const toastId = toast.loading('Sedang memperbarui data...');
 
     try {
-      const tambahanStok = parseInt(formData.restockAmount) || 0; 
+      const tambahanStok = parseInt(formData.restockAmount) || 0;
       const stokLama = parseInt(itemData.stock) || 0;
-      const stokBaru = stokLama + tambahanStok; 
+      const stokBaru = stokLama + tambahanStok;
 
-      // 1. UPDATE DATA BARANG UTAMA
+
       const { error } = await supabase
         .from('items')
         .update({
           name: formData.name,
           category: formData.category,
-          stock: stokBaru, 
+          stock: stokBaru,
           location: formData.location || '-',
           date: formData.date,
           status: stokBaru <= 5 ? 'Kritis' : 'Aman'
@@ -67,10 +67,10 @@ export default function EditItem({ itemData, onClose, onSuccess }) {
 
       if (error) throw new Error(`Gagal update item: ${error.message}`);
 
-      // 🔥 2. INSERT LOGIKA RESTOCK
+
       if (tambahanStok > 0) {
-        
-        // A. Catat ke Laporan Opname
+
+
         const { error: logError } = await supabase
           .from('stock_in')
           .insert([{
@@ -81,12 +81,12 @@ export default function EditItem({ itemData, onClose, onSuccess }) {
 
         if (logError) throw new Error(`Tabel stock_in error: ${logError.message}`);
 
-        // B. Catat ke Log Aktivitas (Tanpa kolom 'unit' yang bikin error)
+
         let activeUser = {};
         try {
           activeUser = JSON.parse(localStorage.getItem('userProfile')) || JSON.parse(localStorage.getItem('userSession')) || {};
         } catch (err) {}
-        
+
         const username = activeUser?.namaLengkap || activeUser?.name || 'Admin Gudang';
         const unikIdTransaksi = `IN-${formData.id}-${Math.floor(100 + Math.random() * 900)}`;
 
@@ -99,8 +99,8 @@ export default function EditItem({ itemData, onClose, onSuccess }) {
             qty: tambahanStok,
             type: 'Masuk',
             status: 'Approved',
-            // 🔥 Baris 'unit' dihapus biar Supabase nggak ngambek
-            date: formData.date || new Date().toISOString().split('T')[0] 
+
+            date: formData.date || new Date().toISOString().split('T')[0]
           }]);
 
         if (activityError) {
@@ -109,13 +109,13 @@ export default function EditItem({ itemData, onClose, onSuccess }) {
       }
 
       toast.success(`Data item ${formData.id} berhasil diperbarui!`, { id: toastId });
-      
-      if (onSuccess) onSuccess(); 
-      onClose(); 
+
+      if (onSuccess) onSuccess();
+      onClose();
 
     } catch (error) {
       console.error('Gagal memperbarui:', error);
-      toast.error(error.message, { id: toastId, duration: 8000 }); 
+      toast.error(error.message, { id: toastId, duration: 8000 });
     } finally {
       setLoading(false);
     }
@@ -137,10 +137,10 @@ export default function EditItem({ itemData, onClose, onSuccess }) {
         <form onSubmit={handleUpdate} className="p-6 space-y-4">
           <div>
             <label className="block text-sm font-semibold text-zinc-700 mb-1">Nama Barang</label>
-            <input 
-              type="text" required value={formData.name} 
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })} 
-              className="w-full px-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] focus:bg-white" maxLength={50} 
+            <input
+              type="text" required value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              className="w-full px-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] focus:bg-white" maxLength={50}
             />
           </div>
 
@@ -154,18 +154,18 @@ export default function EditItem({ itemData, onClose, onSuccess }) {
                 ))}
               </select>
             </div>
-            
+
             <div>
               <label className="block text-sm font-semibold text-zinc-700 mb-1 flex items-center justify-between">
                 Restock Barang <span className="text-[11px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">Stok saat ini: {itemData?.stock || 0}</span>
               </label>
-              <input 
-                type="number" min="0" placeholder="Ketikan jumlah barang masuk..." value={formData.restockAmount} 
+              <input
+                type="number" min="0" placeholder="Ketikan jumlah barang masuk..." value={formData.restockAmount}
                 onChange={(e) => {
                   const val = parseInt(e.target.value, 10);
                   setFormData({ ...formData, restockAmount: isNaN(val) ? '' : (val < 0 ? 0 : val) });
                 }}
-                className="w-full px-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] focus:bg-white placeholder:text-zinc-400" 
+                className="w-full px-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] focus:bg-white placeholder:text-zinc-400"
               />
               <p className="text-[10px] text-zinc-500 mt-1">*Kosongkan jika tidak ada penambahan stok baru.</p>
             </div>

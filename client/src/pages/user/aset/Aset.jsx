@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Search, Filter, Calendar, Package, X, Check, ShoppingCart } from 'lucide-react';
-import { supabase } from '../../../../supabaseClient'; 
+import { supabase } from '../../../../supabaseClient';
 import toast from 'react-hot-toast';
 
 export default function Aset({ setCurrentView }) {
@@ -8,8 +8,8 @@ export default function Aset({ setCurrentView }) {
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [katalogAset, setKatalogAset] = useState([]);
   const [loading, setLoading] = useState(true);
-  
-  // STATE KERANJANG (MULTI-ITEMS)
+
+
   const [cart, setCart] = useState(() => {
     const savedCart = localStorage.getItem('selectedAssetData');
     if (savedCart) {
@@ -23,14 +23,14 @@ export default function Aset({ setCurrentView }) {
     return [];
   });
 
-  // STATE FILTER
+
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState('Semua'); 
-  const [filterType, setFilterType] = useState('Default'); 
-  
+  const [activeCategory, setActiveCategory] = useState('Semua');
+  const [filterType, setFilterType] = useState('Default');
+
   const filterMenuRef = useRef(null);
 
-  // FETCH DATA DARI SUPABASE
+
   useEffect(() => {
     fetchItemsFromSupabase();
   }, []);
@@ -52,7 +52,7 @@ export default function Aset({ setCurrentView }) {
           kode: item.id,
           kategori: item.category || 'Umum',
           stok: `${item.stock || 0} Unit`,
-          rawStok: parseInt(item.stock) || 0, 
+          rawStok: parseInt(item.stock) || 0,
           tglUpdate: item.date || 'Hari ini',
           gambar: item.image || 'https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?q=80&w=400&auto=format&fit=crop'
         }));
@@ -66,7 +66,7 @@ export default function Aset({ setCurrentView }) {
     }
   };
 
-  // Auto close dropdown saat klik di luar
+
   useEffect(() => {
     function handleClickOutside(event) {
       if (filterMenuRef.current && !filterMenuRef.current.contains(event.target)) {
@@ -77,18 +77,18 @@ export default function Aset({ setCurrentView }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Sinkronisasi Cart ke LocalStorage setiap ada perubahan barang
+
   useEffect(() => {
     localStorage.setItem('selectedAssetData', JSON.stringify(cart));
   }, [cart]);
 
-  // 🔥 AMBIL DAFTAR KATEGORI SECARA DINAMIS DARI DATABASE
+
   const availableCategories = Array.from(new Set(katalogAset.map(aset => aset.kategori))).sort();
 
-  // LOGIKA FILTERING
+
   const filteredAset = katalogAset.filter(aset => {
     const matchesSearch = aset.nama.toLowerCase().includes(searchQuery.toLowerCase());
-    
+
     if (filterType === 'Default') {
       return matchesSearch;
     } else {
@@ -103,17 +103,17 @@ export default function Aset({ setCurrentView }) {
   const handleAddToCart = () => {
     if (selectedAsset) {
       const isExist = cart.some(item => item.kodeAset === selectedAsset.kode);
-      
+
       if (!isExist) {
         const updatedCart = [...cart, {
           namaAset: selectedAsset.nama,
           kodeAset: selectedAsset.kode,
-          jumlah: 1 
+          jumlah: 1
         }];
         setCart(updatedCart);
         toast.success(`"${selectedAsset.nama}" dimasukkan ke permintaan.`);
       }
-      setSelectedAsset(null); 
+      setSelectedAsset(null);
     }
   };
 
@@ -133,8 +133,8 @@ export default function Aset({ setCurrentView }) {
 
   return (
     <div className="w-full space-y-6 animate-in fade-in duration-400 min-h-screen text-zinc-800 pb-12">
-      
-      {/* SEKSI NOTIFIKASI LAYOUT KERANJANG ATAS */}
+
+      {}
       {cart.length > 0 && (
         <div className="w-full bg-emerald-50 border border-emerald-600/30 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm animate-in slide-in-from-top-4 duration-300">
           <div className="flex items-center gap-3">
@@ -153,7 +153,7 @@ export default function Aset({ setCurrentView }) {
               </div>
             </div>
           </div>
-          <button 
+          <button
             onClick={handleRedirectToForm}
             className="w-full sm:w-auto px-5 py-2 bg-[#005c42] hover:bg-[#00422f] text-white font-bold text-xs rounded-xl shadow transition-colors cursor-pointer text-center"
           >
@@ -162,11 +162,11 @@ export default function Aset({ setCurrentView }) {
         </div>
       )}
 
-      {/* KONTROL ATAS: Search Bar & Filter */}
+      {}
       <div className="flex items-center justify-between gap-4 w-full pt-2">
         <div className="relative w-full max-w-xs">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-600" />
-          <input 
+          <input
             type="text"
             placeholder="Search"
             value={searchQuery}
@@ -176,11 +176,11 @@ export default function Aset({ setCurrentView }) {
         </div>
 
         <div className="relative" ref={filterMenuRef}>
-          <button 
+          <button
             onClick={() => setIsFilterOpen(!isFilterOpen)}
             className={`flex items-center gap-2 px-4 py-2 border rounded-lg text-xs font-semibold shadow-sm transition-all cursor-pointer ${
-              isFilterOpen || filterType !== 'Default' 
-                ? 'bg-emerald-50 border-[#00664b] text-[#00664b]' 
+              isFilterOpen || filterType !== 'Default'
+                ? 'bg-emerald-50 border-[#00664b] text-[#00664b]'
                 : 'bg-white border-zinc-300 text-zinc-600 hover:bg-zinc-50'
             }`}
           >
@@ -205,8 +205,8 @@ export default function Aset({ setCurrentView }) {
               <hr className="border-zinc-100 my-1.5" />
               <div className="space-y-0.5">
                 <div className="px-2.5 py-1 text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Kategori</div>
-                
-                {/* 🔥 LOOPING KATEGORI DINAMIS DARI DATABASE */}
+
+                {}
                 {availableCategories.map((kat) => (
                   <button
                     key={kat}
@@ -231,7 +231,7 @@ export default function Aset({ setCurrentView }) {
         </div>
       </div>
 
-      {/* AREA GRID KATALOG */}
+      {}
       {loading ? (
         <div className="p-12 text-center text-xs text-zinc-400 bg-white rounded-3xl border border-zinc-200 shadow-sm">
           Memuat katalog aset dari database...
@@ -244,17 +244,17 @@ export default function Aset({ setCurrentView }) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
           {filteredAset.map((aset) => {
             const isAddedInCart = cart.some(item => item.kodeAset === aset.kode);
-            const isHabis = aset.rawStok === 0; 
+            const isHabis = aset.rawStok === 0;
 
             return (
-              <div 
+              <div
                 key={aset.id}
                 onClick={() => {
                   if (!isHabis) handleOpenModal(aset);
                 }}
                 className={`bg-white border rounded-3xl p-4 flex gap-4 transition-all duration-300 select-none relative overflow-hidden ${
-                  isHabis 
-                    ? 'opacity-60 grayscale cursor-not-allowed bg-zinc-50 border-zinc-200' 
+                  isHabis
+                    ? 'opacity-60 grayscale cursor-not-allowed bg-zinc-50 border-zinc-200'
                     : `cursor-pointer hover:shadow-md hover:scale-[1.01] ${isAddedInCart ? 'border-emerald-500 ring-1 ring-emerald-500/20' : 'border-zinc-200/80'}`
                 }`}
               >
@@ -297,11 +297,11 @@ export default function Aset({ setCurrentView }) {
         </div>
       )}
 
-      {/* MODAL DETAIL POP-UP */}
+      {}
       {selectedAsset && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/30 backdrop-blur-md animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl border border-zinc-100 shadow-[0_20px_50px_rgba(0,0,0,0.2)] max-w-xl w-full p-6 relative flex gap-6 animate-in zoom-in-95 duration-200">
-            
+
             <button onClick={() => setSelectedAsset(null)} className="absolute top-4 right-4 p-1.5 rounded-full text-zinc-400 hover:bg-zinc-100">
               <X size={16} />
             </button>
@@ -328,20 +328,20 @@ export default function Aset({ setCurrentView }) {
 
                   <div className="space-y-2 pt-6">
                     {cart.some(item => item.kodeAset === selectedAsset.kode) ? (
-                      <button 
-                        type="button" 
+                      <button
+                        type="button"
                         onClick={() => {
                           handleRemoveFromCart(selectedAsset.kode);
                           setSelectedAsset(null);
-                        }} 
+                        }}
                         className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-full cursor-pointer transition-colors text-center block flex items-center justify-center gap-2"
                       >
                         Hapus dari Permintaan
                       </button>
                     ) : (
-                      <button 
-                        type="button" 
-                        onClick={handleAddToCart} 
+                      <button
+                        type="button"
+                        onClick={handleAddToCart}
                         className="w-full py-2.5 bg-[#005c42] hover:bg-[#00422f] text-white font-bold text-xs rounded-full cursor-pointer transition-colors text-center block flex items-center justify-center gap-2"
                       >
                         <ShoppingCart size={14} /> Masukkan ke Permintaan

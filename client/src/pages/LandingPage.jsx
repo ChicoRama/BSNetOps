@@ -30,8 +30,8 @@ export default function LandingPage() {
           <p>© 2026 Bank Syariah Nasional. All rights reserved.</p>
 
           <div className="flex items-center gap-5">
-            {/* 🔥 Tag <a> diubah menjadi <Link> dan diarahkan ke path yang sudah didaftarkan */}
-            <Link 
+            {}
+            <Link
               to="/kebijakan-privasi"
               className="transition hover:text-white">
                 Kebijakan Privasi
@@ -39,7 +39,7 @@ export default function LandingPage() {
 
             <span className="text-white/45">|</span>
 
-            <Link 
+            <Link
               to="/syarat-ketentuan"
               className="transition hover:text-white"
             >
@@ -48,8 +48,8 @@ export default function LandingPage() {
 
             <span className="text-white/45">|</span>
 
-            <Link 
-              to="/bantuan" 
+            <Link
+              to="/bantuan"
               className="transition hover:text-white"
             >
                 Bantuan

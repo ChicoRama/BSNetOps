@@ -6,26 +6,26 @@ import toast from 'react-hot-toast';
 const DEFAULT_RESET_PASSWORD = '12345678';
 
 export default function EditUser({ userData, onClose, onSave }) {
-  const [formData, setFormData] = useState({ 
-    id: '', 
-    originalId: '', 
-    name: '', 
-    email: '', 
-    originalEmail: '', 
-    role: 'User', 
+  const [formData, setFormData] = useState({
+    id: '',
+    originalId: '',
+    name: '',
+    email: '',
+    originalEmail: '',
+    role: 'User',
     unit: 'KC Semarang',
     unit_kerja: 'CWO',
     isSuspended: false,
-    isDeleted: false 
+    isDeleted: false
   });
-  
+
   const [isUpdating, setIsUpdating] = useState(false);
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
 
   useEffect(() => {
     if (userData) {
-      // 🔥 Paksa ambil email dari userData, kalau kosong fallback ke email kamu
+
       const resolvedEmail = userData.email || userData.mail || userData.originalEmail || 'chicoramadhan8@gmail.com';
 
       setFormData({
@@ -33,12 +33,12 @@ export default function EditUser({ userData, onClose, onSave }) {
         originalId: userData.originalId || '',
         name: userData.name || '',
         email: resolvedEmail,
-        originalEmail: resolvedEmail, 
-        role: userData.role || 'User', 
+        originalEmail: resolvedEmail,
+        role: userData.role || 'User',
         unit: userData.unit || 'KC Semarang',
-        unit_kerja: userData.unit_kerja || 'CWO', 
-        isSuspended: userData.isSuspended || false, 
-        isDeleted: userData.isDeleted || false 
+        unit_kerja: userData.unit_kerja || 'CWO',
+        isSuspended: userData.isSuspended || false,
+        isDeleted: userData.isDeleted || false
       });
     }
   }, [userData]);
@@ -63,9 +63,9 @@ export default function EditUser({ userData, onClose, onSave }) {
     }
   };
 
-  // 🔥 Submit form utama HANYA menyimpan data profil (nama, email, role, unit,
-  // unit kerja, status). Reset password sekarang jadi aksi TERPISAH lewat
-  // tombol merah di bawah, tidak lagi tercampur dengan form ini.
+
+
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsUpdating(true);
@@ -82,7 +82,7 @@ export default function EditUser({ userData, onClose, onSave }) {
     }
   };
 
-  // 🔥 Klik tombol merah -> buka popup konfirmasi dulu
+
   const handleResetPasswordClick = () => {
     const targetEmail = (formData.email || formData.originalEmail || '').trim();
     if (!targetEmail) {
@@ -92,8 +92,8 @@ export default function EditUser({ userData, onClose, onSave }) {
     setShowPasswordConfirm(true);
   };
 
-  // 🔥 Setelah user konfirmasi di popup -> langsung reset password ke default,
-  // TANPA perlu klik "Simpan Perubahan" lagi.
+
+
   const confirmResetPassword = async () => {
     setShowPasswordConfirm(false);
     setIsResettingPassword(true);
@@ -107,9 +107,9 @@ export default function EditUser({ userData, onClose, onSave }) {
       }
 
       const { data, error } = await supabase.functions.invoke('update-user-password', {
-        body: { 
-          email: targetEmail, 
-          newPassword: DEFAULT_RESET_PASSWORD 
+        body: {
+          email: targetEmail,
+          newPassword: DEFAULT_RESET_PASSWORD
         }
       });
 
@@ -138,15 +138,15 @@ export default function EditUser({ userData, onClose, onSave }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="relative bg-white w-full max-w-xl rounded-xl shadow-2xl border border-zinc-200 overflow-hidden animate-in zoom-in-95 duration-200">
-        
+
         <div className="p-5 border-b flex justify-between items-center bg-zinc-50/50">
           <div>
             <h3 className="text-lg font-bold text-zinc-900">Ubah Otorisasi User</h3>
             <p className="text-xs text-zinc-500 mt-0.5">Mengubah konfigurasi akun <span className="font-mono font-bold text-zinc-700">{formData.id}</span></p>
           </div>
-          <button 
+          <button
             type="button"
-            onClick={onClose} 
+            onClick={onClose}
             disabled={isUpdating || isResettingPassword}
             className="p-1.5 hover:bg-zinc-200/70 text-zinc-400 hover:text-zinc-600 rounded-lg transition-all cursor-pointer disabled:opacity-50"
           >
@@ -155,26 +155,26 @@ export default function EditUser({ userData, onClose, onSave }) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          
+
           <div>
             <label className="block text-sm font-semibold text-zinc-700 mb-1">Nama Lengkap</label>
-            <input 
-              type="text" 
-              required 
-              value={formData.name} 
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })} 
+            <input
+              type="text"
+              required
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               disabled={isUpdating}
-              className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] focus:bg-white transition-colors disabled:opacity-60" 
+              className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] focus:bg-white transition-colors disabled:opacity-60"
             />
           </div>
 
-          {/* 🔥 BARIS 1: Unit/Cabang (Kiri) & Unit Kerja (Kanan) */}
+          {}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-zinc-700 mb-1">Unit / Cabang</label>
-              <select 
-                value={formData.unit} 
-                onChange={(e) => setFormData({ ...formData, unit: e.target.value })} 
+              <select
+                value={formData.unit}
+                onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
                 disabled={isUpdating}
                 className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] bg-white cursor-pointer transition-colors disabled:opacity-60"
               >
@@ -187,12 +187,12 @@ export default function EditUser({ userData, onClose, onSave }) {
                 <option value="KCP Magelang">KCP Magelang</option>
               </select>
             </div>
-            
+
             <div>
               <label className="block text-sm font-semibold text-zinc-700 mb-1">Unit Kerja</label>
-              <select 
-                value={formData.unit_kerja} 
-                onChange={(e) => setFormData({ ...formData, unit_kerja: e.target.value })} 
+              <select
+                value={formData.unit_kerja}
+                onChange={(e) => setFormData({ ...formData, unit_kerja: e.target.value })}
                 disabled={isUpdating}
                 className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] bg-white cursor-pointer transition-colors disabled:opacity-60"
                 required
@@ -217,13 +217,13 @@ export default function EditUser({ userData, onClose, onSave }) {
             </div>
           </div>
 
-          {/* 🔥 BARIS 2: Hak Akses (Kiri) & Status Akun (Kanan) */}
+          {}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-zinc-700 mb-1">Hak Akses</label>
-              <select 
-                value={formData.role} 
-                onChange={(e) => setFormData({ ...formData, role: e.target.value })} 
+              <select
+                value={formData.role}
+                onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                 disabled={isUpdating}
                 className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] bg-white cursor-pointer transition-colors disabled:opacity-60"
               >
@@ -235,9 +235,9 @@ export default function EditUser({ userData, onClose, onSave }) {
 
             <div>
               <label className="block text-sm font-semibold text-zinc-700 mb-1">Status Keaktifan Akun</label>
-              <select 
-                value={formData.isSuspended ? "suspended" : "active"} 
-                onChange={(e) => setFormData({ ...formData, isSuspended: e.target.value === "suspended" })} 
+              <select
+                value={formData.isSuspended ? "suspended" : "active"}
+                onChange={(e) => setFormData({ ...formData, isSuspended: e.target.value === "suspended" })}
                 disabled={isUpdating}
                 className={`w-full px-4 py-2.5 border rounded-lg text-sm font-semibold focus:outline-none cursor-pointer transition-colors disabled:opacity-60 ${
                   formData.isSuspended ? 'bg-red-50 border-red-300 text-red-700' : 'bg-emerald-50 border-emerald-300 text-emerald-700'
@@ -249,9 +249,7 @@ export default function EditUser({ userData, onClose, onSave }) {
             </div>
           </div>
 
-          {/* 🔥 Reset Password sekarang cuma 1 tombol merah, aksi independen
-              dari form utama. Klik -> popup konfirmasi -> langsung reset
-              ke password default (12345678) tanpa perlu klik "Simpan Perubahan". */}
+          {}
           <div className="pt-4 border-t border-zinc-200 mt-2">
             <label className="block text-sm font-bold text-red-600 mb-1">Reset Password</label>
             <p className="text-[11px] text-zinc-500 mb-2">
@@ -268,16 +266,16 @@ export default function EditUser({ userData, onClose, onSave }) {
           </div>
 
           <div className="pt-4 flex justify-end gap-3 border-t border-zinc-100">
-            <button 
-              type="button" 
-              onClick={onClose} 
+            <button
+              type="button"
+              onClick={onClose}
               disabled={isUpdating || isResettingPassword}
               className="px-5 py-2.5 text-sm font-bold text-zinc-600 hover:bg-zinc-100 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
             >
               Batal
             </button>
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isUpdating || isResettingPassword}
               className="flex items-center gap-2 bg-[#00664b] hover:bg-[#00553e] text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md transition-all active:scale-95 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
             >
@@ -287,7 +285,7 @@ export default function EditUser({ userData, onClose, onSave }) {
         </form>
       </div>
 
-      {/* 🔥 POPUP KONFIRMASI RESET PASSWORD */}
+      {}
       {showPasswordConfirm && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="w-80 bg-white shadow-2xl rounded-2xl overflow-hidden animate-in zoom-in-95 duration-150">

@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { FaXmark } from "react-icons/fa6";
-import { useNavigate, Link } from "react-router-dom"; 
+import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
 import toast from "react-hot-toast";
 
 export default function RegisterPage() {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     username: "",
     email: "",
@@ -37,7 +37,7 @@ export default function RegisterPage() {
 
     let newError = {};
 
-    // VALIDASI FIELD WAJIB
+
     if (!form.username) newError.username = "Username wajib diisi";
     if (!form.email) newError.email = "Email wajib diisi";
     if (!form.password) newError.password = "Password wajib diisi";
@@ -45,14 +45,14 @@ export default function RegisterPage() {
       newError.confirmPassword = "Konfirmasi password wajib diisi";
     if (!form.unit) newError.unit = "Unit wajib diisi";
 
-    // VALIDASI PASSWORD
+
     if (form.password && form.confirmPassword) {
       if (form.password !== form.confirmPassword) {
         newError.confirmPassword = "Password tidak sama";
       }
     }
 
-    // VALIDASI DOMAIN EMAIL
+
     const allowedDomain = "@gmail.com";
     if (form.email && !form.email.toLowerCase().endsWith(allowedDomain)) {
       newError.email = `Wajib menggunakan email berakhiran ${allowedDomain}`;
@@ -65,7 +65,7 @@ export default function RegisterPage() {
     const toastId = toast.loading("Memeriksa data...");
 
     try {
-      // 🔥 1. CEK DULU: APAKAH EMAIL SUDAH TERDAFTAR DI DATABASE?
+
       const { data: existingUser, error: checkError } = await supabase
         .from('user_roles')
         .select('email')
@@ -79,16 +79,16 @@ export default function RegisterPage() {
               <b className="text-red-700 font-bold text-sm">Pendaftaran Gagal!</b>
               <p className="text-xs mt-1 text-slate-600">Email ini sudah terdaftar di sistem. Silakan gunakan email lain atau langsung Login.</p>
             </div>
-          ), 
+          ),
           { id: toastId, duration: 5000, icon: '⚠️' }
         );
         setLoading(false);
-        return; // Hentikan proses pendaftaran
+        return;
       }
 
       toast.loading("Mendaftarkan akun...", { id: toastId });
 
-      // 2. DAFTARKAN KE SUPABASE AUTH & SISIPKAN METADATA
+
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: form.email,
         password: form.password,
@@ -104,18 +104,18 @@ export default function RegisterPage() {
 
       if (authError) throw authError;
 
-      // 🔥 3. DESAIN TOAST SUKSES YANG LEBIH CANTIK
+
       toast.success(
         (t) => (
           <div>
             <b className="text-[#00634b] font-bold text-sm">Registrasi Berhasil!</b>
             <p className="text-xs mt-1 text-slate-600">Silakan cek kotak masuk email Anda untuk verifikasi akun sebelum login.</p>
           </div>
-        ), 
+        ),
         { id: toastId, duration: 6000, icon: '🎉' }
       );
-      
-      navigate("/login"); 
+
+      navigate("/login");
 
     } catch (err) {
       console.error("Terjadi kesalahan:", err.message);
@@ -130,7 +130,7 @@ export default function RegisterPage() {
             <b className="text-red-700 font-bold text-sm">Pendaftaran Gagal!</b>
             <p className="text-xs mt-1 text-slate-600">{errorMessage}</p>
           </div>
-        ), 
+        ),
         { id: toastId, duration: 5000, icon: '❌' }
       );
     } finally {
@@ -141,19 +141,19 @@ export default function RegisterPage() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-slate-100">
 
-      {/* BACKGROUND */}
+      {}
       <div
         className="absolute inset-0 bg-cover bg-center blur-sm"
         style={{ backgroundImage: "url('./images/landingpage-bg.jpeg')" }}
       />
       <div className="absolute inset-0 bg-black/35" />
 
-      {/* CARD */}
+      {}
       <section className="relative z-10 flex min-h-screen items-center justify-center px-6">
 
         <div className="relative w-full max-w-[520px] rounded-2xl bg-white px-8 py-8 shadow-2xl animate-in zoom-in-95 duration-300">
 
-          {/* CLOSE */}
+          {}
           <button
             type="button"
             onClick={() => navigate("/")}
@@ -162,7 +162,7 @@ export default function RegisterPage() {
             <FaXmark />
           </button>
 
-          {/* TITLE */}
+          {}
           <div className="mb-6 text-center">
             <h1 className="text-2xl font-bold text-[#00634b]">
               Buat Akun Baru
@@ -172,12 +172,12 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          {/* FORM */}
+          {}
           <form onSubmit={handleSubmit} className="space-y-4">
 
             <div className="grid grid-cols-2 gap-4">
 
-              {/* USERNAME */}
+              {}
               <div>
                 <label className="text-sm font-semibold">Username</label>
                 <input
@@ -192,7 +192,7 @@ export default function RegisterPage() {
                 )}
               </div>
 
-              {/* PASSWORD */}
+              {}
               <div>
                 <label className="text-sm font-semibold">Password</label>
                 <input
@@ -208,7 +208,7 @@ export default function RegisterPage() {
                 )}
               </div>
 
-              {/* EMAIL */}
+              {}
               <div>
                 <label className="text-sm font-semibold">Email</label>
                 <input
@@ -223,7 +223,7 @@ export default function RegisterPage() {
                 )}
               </div>
 
-              {/* CONFIRM PASSWORD */}
+              {}
               <div>
                 <label className="text-sm font-semibold">
                   Konfirmasi Password
@@ -243,7 +243,7 @@ export default function RegisterPage() {
                 )}
               </div>
 
-              {/* UNIT */}
+              {}
               <div className="col-span-2">
                 <label className="text-sm font-semibold">Unit</label>
                 <select
@@ -268,7 +268,7 @@ export default function RegisterPage() {
 
             </div>
 
-            {/* BUTTON */}
+            {}
             <button
               type="submit"
               disabled={loading}
@@ -278,7 +278,7 @@ export default function RegisterPage() {
             </button>
           </form>
 
-          {/* FOOTER */}
+          {}
           <p className="mt-6 text-center text-sm text-slate-500">
             Sudah punya akun?{" "}
             <Link

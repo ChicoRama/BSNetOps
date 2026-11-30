@@ -13,8 +13,8 @@ const TemplateDokumenA4 = React.forwardRef(({ formData, daftarBarang = [], admin
   });
 
   return (
-    <div 
-      ref={ref} 
+    <div
+      ref={ref}
       style={{
         backgroundColor: '#ffffff',
         color: '#000000',
@@ -27,15 +27,15 @@ const TemplateDokumenA4 = React.forwardRef(({ formData, daftarBarang = [], admin
         overflow: 'hidden'
       }}
     >
-      {/* HEADER DOKUMEN */}
+      {}
       <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '12px', borderBottom: '2px solid #000000', paddingBottom: '8px' }}>
         <tbody>
           <tr>
             <td style={{ width: '30%', verticalAlign: 'top' }}>
-              <img 
-                src="/images/logo-BSN.png" 
-                alt="Logo BSN" 
-                style={{ height: '38px', width: 'auto', display: 'block', marginBottom: '4px' }} 
+              <img
+                src="/images/logo-BSN.png"
+                alt="Logo BSN"
+                style={{ height: '38px', width: 'auto', display: 'block', marginBottom: '4px' }}
               />
               <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#3f3f46' }}>Cabang Semarang</div>
             </td>
@@ -60,7 +60,7 @@ const TemplateDokumenA4 = React.forwardRef(({ formData, daftarBarang = [], admin
         </tbody>
       </table>
 
-      {/* INFORMASI PEMOHON */}
+      {}
       <div style={{ marginBottom: '12px', backgroundColor: '#f4f4f5', border: '1px solid #d4d4d8', padding: '8px 12px', borderRadius: '4px' }}>
         <div style={{ fontSize: '10px', fontWeight: 'bold', color: '#71717a', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>
           Informasi & Keperluan Pemohon:
@@ -70,7 +70,7 @@ const TemplateDokumenA4 = React.forwardRef(({ formData, daftarBarang = [], admin
         </div>
       </div>
 
-      {/* TABEL DAFTAR BARANG (HEADER 1 BARIS TANPA ROWSPAN/COLSPAN -> SOLUSI BEBAS BUG) */}
+      {}
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', fontSize: '11px', marginBottom: '16px' }}>
         <tbody>
           <tr style={{ backgroundColor: '#f4f4f5', height: '32px' }}>
@@ -113,7 +113,7 @@ const TemplateDokumenA4 = React.forwardRef(({ formData, daftarBarang = [], admin
         </tbody>
       </table>
 
-      {/* AREA TANDA TANGAN */}
+      {}
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', border: '1px solid #000000', fontSize: '10px', textAlign: 'center' }}>
         <tbody>
           <tr style={{ backgroundColor: '#f4f4f5', height: '24px' }}>
@@ -123,12 +123,12 @@ const TemplateDokumenA4 = React.forwardRef(({ formData, daftarBarang = [], admin
             <td style={{ border: '1px solid #000000', fontWeight: 'bold', width: '25%', verticalAlign: 'middle' }}>PEMOHON</td>
           </tr>
           <tr style={{ height: '85px' }}>
-            {/* GA */}
+            {}
             <td style={{ border: '1px solid #000000', verticalAlign: 'bottom', paddingBottom: '8px' }}>
               (____________________)
             </td>
 
-            {/* ADMIN */}
+            {}
             <td style={{ border: '1px solid #000000', verticalAlign: 'bottom', paddingBottom: '8px' }}>
               {formData?.qrAdmin ? (
                 <div>
@@ -143,7 +143,7 @@ const TemplateDokumenA4 = React.forwardRef(({ formData, daftarBarang = [], admin
               )}
             </td>
 
-            {/* MANAGER */}
+            {}
             <td style={{ border: '1px solid #000000', verticalAlign: 'bottom', paddingBottom: '8px' }}>
               {formData?.isApproved && formData?.qrManager ? (
                 <div>
@@ -158,14 +158,14 @@ const TemplateDokumenA4 = React.forwardRef(({ formData, daftarBarang = [], admin
               )}
             </td>
 
-            {/* PEMOHON */}
+            {}
             <td style={{ border: '1px solid #000000', verticalAlign: 'bottom', paddingBottom: '8px' }}>
               {formData?.namaLengkap ? (
                 <div>
                   <div style={{ display: 'inline-block', marginBottom: '4px' }}>
-                    <QRCodeSVG 
-                      value={`Requested by ${formData.namaLengkap} pada ${tanggalCetak}`} 
-                      size={45} 
+                    <QRCodeSVG
+                      value={`Requested by ${formData.namaLengkap} pada ${tanggalCetak}`}
+                      size={45}
                     />
                   </div>
                   <div style={{ fontWeight: 'bold', textDecoration: 'underline', textTransform: 'capitalize' }}>

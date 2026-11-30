@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Download, Box, CheckCircle, AlertTriangle, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
-import { supabase } from '../../../../supabaseClient'; // Sesuaikan path import supabaseClient kamu
+import { supabase } from '../../../../supabaseClient';
 import toast from 'react-hot-toast';
 
 export default function AsetKantorManager() {
@@ -9,17 +9,17 @@ export default function AsetKantorManager() {
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Ambil data asli dari tabel 'items' Supabase
+
   useEffect(() => {
     fetchAssetsFromSupabase();
 
-    // 🔥 Realtime: dengarkan perubahan di tabel items (stok/aset)
+
     const channel = supabase
       .channel('realtime-aset-kantor')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'items' },
-        () => fetchAssetsFromSupabase(true) // background refresh, tanpa spinner loading
+        () => fetchAssetsFromSupabase(true)
       )
       .subscribe();
 
@@ -28,7 +28,7 @@ export default function AsetKantorManager() {
     };
   }, []);
 
-  // 🔥 Parameter isBackground ditambahkan agar refresh dari realtime tidak menampilkan loading state
+
   const fetchAssetsFromSupabase = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     try {
@@ -40,13 +40,13 @@ export default function AsetKantorManager() {
       if (error) throw error;
 
       if (data) {
-        // Mapping data database ke format state komponen
+
         const formattedAssets = data.map(item => ({
           id: item.id,
           nama: item.name,
           kategori: item.category || 'Lainnya',
           total: item.stock || 0,
-          bagus: item.stock || 0, // Asumsi default bagus sejumlah stok (bisa disesuaikan jika ada kolom kondisi rusak)
+          bagus: item.stock || 0,
           rusak: item.rusak || 0,
           lokasi: item.location || '-'
         }));
@@ -74,15 +74,15 @@ export default function AsetKantorManager() {
 
   return (
     <div className="w-full space-y-7 animate-in fade-in slide-in-from-bottom-4 duration-500 text-zinc-800">
-      
-      {/* ================= HEADER HALAMAN ================= */}
+
+      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">Monitoring Aset Kantor</h2>
           <p className="text-xs text-white/80 font-medium mt-0.5">Tinjauan komprehensif status kondisi, kuantitas, dan lokasi penempatan aset internal BSN.</p>
         </div>
-        
-        <button 
+
+        <button
           onClick={handleExport}
           className="flex items-center justify-center gap-2 px-4 py-2.5 bg-[#00664b] hover:bg-[#004d38] text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-900/10 hover:shadow-lg hover:shadow-emerald-900/20 transition-all duration-300 cursor-pointer self-start sm:self-auto transform hover:-translate-y-0.5"
         >
@@ -90,9 +90,9 @@ export default function AsetKantorManager() {
         </button>
       </div>
 
-      {/* ================= KARTU RINGKASAN STATISTIK ================= */}
+      {}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {/* Total Aset */}
+        {}
         <div className="bg-white border border-zinc-200/60 p-5 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 flex items-center gap-4 group">
           <div className="w-12 h-12 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-500 shrink-0 group-hover:bg-zinc-900 group-hover:text-white transition-all duration-300 shadow-sm">
             <Box size={22} />
@@ -103,7 +103,7 @@ export default function AsetKantorManager() {
           </div>
         </div>
 
-        {/* Kondisi Bagus */}
+        {}
         <div className="bg-white border border-zinc-200/60 p-5 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 flex items-center gap-4 group">
           <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100/50 flex items-center justify-center text-[#58a27d] shrink-0 group-hover:bg-[#58a27d] group-hover:text-white transition-all duration-300 shadow-sm">
             <CheckCircle size={22} />
@@ -114,7 +114,7 @@ export default function AsetKantorManager() {
           </div>
         </div>
 
-        {/* Kondisi Rusak */}
+        {}
         <div className="bg-white border border-zinc-200/60 p-5 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 flex items-center gap-4 group">
           <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-100/50 flex items-center justify-center text-red-600 shrink-0 group-hover:bg-red-600 group-hover:text-white transition-all duration-300 shadow-sm">
             <AlertTriangle size={22} />
@@ -126,12 +126,12 @@ export default function AsetKantorManager() {
         </div>
       </div>
 
-      {/* ================= FILTER & SEARCH BAR ================= */}
+      {}
       <div className="flex flex-col sm:flex-row items-center gap-3">
         <div className="relative flex-1 w-full flex items-center">
           <Search size={16} className="absolute left-3.5 text-zinc-400" />
-          <input 
-            type="text" 
+          <input
+            type="text"
             placeholder="Cari nama aset atau kode ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -140,7 +140,7 @@ export default function AsetKantorManager() {
         </div>
 
         <div className="relative w-full sm:w-48 flex items-center">
-          <select 
+          <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="w-full bg-white border border-zinc-200 rounded-xl pl-3.5 pr-10 py-2.5 text-xs font-bold text-zinc-600 focus:outline-none focus:border-[#00664b] focus:ring-4 focus:ring-[#00664b]/5 cursor-pointer shadow-sm appearance-none"
@@ -153,13 +153,13 @@ export default function AsetKantorManager() {
         </div>
       </div>
 
-      {/* ================= TABEL DATA ASET KANTOR ================= */}
+      {}
       <div className="bg-white border border-zinc-200/80 rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr 
-                className="text-[11px] font-black uppercase tracking-wider text-white" 
+              <tr
+                className="text-[11px] font-black uppercase tracking-wider text-white"
                 style={{ backgroundColor: '#58a27d' }}
               >
                 <th className="py-4 px-5">Kode Aset</th>
@@ -205,7 +205,7 @@ export default function AsetKantorManager() {
           </table>
         </div>
 
-        {/* Pagination Footer */}
+        {}
         <div className="p-3.5 bg-zinc-50/50 border-t border-zinc-100 flex items-center justify-between text-[11px] font-bold text-zinc-400">
           <span className="font-medium">Menampilkan {filteredAssets.length} data aset</span>
           <div className="flex items-center gap-1.5">
@@ -224,4 +224,4 @@ export default function AsetKantorManager() {
 
     </div>
   );
-}   
+}

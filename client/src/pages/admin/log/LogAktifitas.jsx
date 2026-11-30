@@ -9,10 +9,10 @@ export default function LogAktifitas() {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  
+
   const [typeFilter, setTypeFilter] = useState('Semua Transaksi');
   const [statusFilter, setStatusFilter] = useState('Semua Status');
-  const [periodMode, setPeriodMode] = useState('Semua Waktu'); 
+  const [periodMode, setPeriodMode] = useState('Semua Waktu');
   const [selectedMonth, setSelectedMonth] = useState('');
   const [selectedYear, setSelectedYear] = useState('');
 
@@ -24,7 +24,7 @@ export default function LogAktifitas() {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'activity_logs' },
-        () => fetchLogs(true) 
+        () => fetchLogs(true)
       )
       .subscribe();
 
@@ -36,7 +36,7 @@ export default function LogAktifitas() {
   const fetchLogs = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     try {
-      // 1. Ambil data log
+
       const { data: logData, error: logError } = await supabase
         .from('activity_logs')
         .select('*')
@@ -44,12 +44,12 @@ export default function LogAktifitas() {
 
       if (logError) throw logError;
 
-      // 2. Ambil data request (untuk tahu tujuan cabang)
+
       const { data: reqData } = await supabase
         .from('requests')
         .select('id, unit');
 
-      // 🔥 3. Ambil data user_roles (untuk tahu Unit Kerja si pemohon)
+
       const { data: usersData } = await supabase
         .from('user_roles')
         .select('username, unit_kerja');
@@ -58,28 +58,28 @@ export default function LogAktifitas() {
         const formatted = logData.map(item => {
           const logType = (item.type || '').trim();
           const normalizedType = logType === 'Pengeluaran' ? 'Keluar' : logType;
-          
+
           let targetUnit = '';
           if (normalizedType === 'Keluar') {
             const matchedRequest = reqData?.find(r => r.id === item.transaction_id);
             targetUnit = matchedRequest?.unit || item.unit || 'Kantor Cabang';
           }
 
-          // 🔥 4. Cocokkan nama pemohon dengan data user untuk dapat Unit Kerja-nya
+
           const matchedUser = usersData?.find(u => u.username === item.requester);
           const unitKerja = matchedUser?.unit_kerja || 'Belum Ditentukan';
 
           return {
             id: item.transaction_id,
             requester: item.requester,
-            unitKerja: unitKerja, // Masukkan ke data mapping
+            unitKerja: unitKerja,
             itemName: item.item_name,
             qty: item.qty,
             dateRaw: item.created_at ? new Date(item.created_at) : new Date(),
             date: item.date || new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
             status: item.status || 'Approved',
             type: normalizedType,
-            unit: targetUnit 
+            unit: targetUnit
           };
         });
         setHistory(formatted);
@@ -91,7 +91,7 @@ export default function LogAktifitas() {
     }
   };
 
-  // 🔥 Fungsi Export ExcelJS
+
   const handleExport = async () => {
     if (filteredHistory.length === 0) {
       toast.error("Tidak ada data untuk di-export!");
@@ -104,13 +104,13 @@ export default function LogAktifitas() {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet('Log Aktifitas BSN');
 
-      // 1. Setup Kolom (🔥 Tambah Unit Kerja)
+
       worksheet.columns = [
         { header: 'No', key: 'no', width: 6 },
         { header: 'ID Transaksi', key: 'id', width: 22 },
         { header: 'Tanggal', key: 'tanggal', width: 18 },
         { header: 'Pemohon/Aktor', key: 'pemohon', width: 25 },
-        { header: 'Unit Kerja', key: 'unitKerja', width: 18 }, // Kolom Baru
+        { header: 'Unit Kerja', key: 'unitKerja', width: 18 },
         { header: 'Jenis', key: 'jenis', width: 12 },
         { header: 'Nama Barang', key: 'barang', width: 35 },
         { header: 'Jumlah', key: 'jumlah', width: 10 },
@@ -118,13 +118,13 @@ export default function LogAktifitas() {
         { header: 'Status', key: 'status', width: 15 }
       ];
 
-      // 2. Map & Masukkan Data
+
       const exportData = filteredHistory.map((item, index) => ({
         no: index + 1,
         id: item.id,
         tanggal: item.date,
         pemohon: item.requester,
-        unitKerja: item.unitKerja, // Data Baru
+        unitKerja: item.unitKerja,
         jenis: item.type,
         barang: item.itemName,
         jumlah: Number(item.qty) || 0,
@@ -134,7 +134,7 @@ export default function LogAktifitas() {
 
       worksheet.addRows(exportData);
 
-      // 3. Desain Header
+
       const headerRow = worksheet.getRow(1);
       headerRow.height = 25;
       headerRow.eachCell((cell) => {
@@ -142,12 +142,12 @@ export default function LogAktifitas() {
         cell.fill = {
           type: 'pattern',
           pattern: 'solid',
-          fgColor: { argb: 'FF00664B' } 
+          fgColor: { argb: 'FF00664B' }
         };
         cell.alignment = { vertical: 'middle', horizontal: 'center' };
       });
 
-      // 4. Desain Border dan Rata Kiri/Tengah untuk Isi Tabel
+
       worksheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
         row.eachCell({ includeEmpty: false }, (cell, colNumber) => {
           cell.border = {
@@ -156,9 +156,9 @@ export default function LogAktifitas() {
             bottom: { style: 'thin' },
             right: { style: 'thin' }
           };
-          
+
           if (rowNumber > 1) {
-            // Kolom yg rata kiri: Pemohon(4), UnitKerja(5), Barang(7), Cabang(9)
+
             if ([4, 5, 7, 9].includes(colNumber)) {
               cell.alignment = { vertical: 'middle', horizontal: 'left' };
             } else {
@@ -168,7 +168,7 @@ export default function LogAktifitas() {
         });
       });
 
-      // 5. Cetak File dan Download
+
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       saveAs(blob, `Laporan_Activity_Log_BSN.xlsx`);
@@ -207,7 +207,7 @@ export default function LogAktifitas() {
     }
 
     const query = searchQuery.toLowerCase();
-    const matchSearch = 
+    const matchSearch =
       item.requester.toLowerCase().includes(query) ||
       item.itemName.toLowerCase().includes(query) ||
       item.id.toLowerCase().includes(query) ||
@@ -222,15 +222,15 @@ export default function LogAktifitas() {
 
   return (
     <div className="space-y-4 md:space-y-6 animate-in fade-in duration-300 px-2 md:px-0">
-      
-      {/* HEADER */}
+
+      {}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl md:text-2xl font-bold text-white">Activity Log & Laporan</h2>
           <p className="text-xs text-white/80 mt-0.5">Pantau arus barang masuk/keluar dan rekapitulasi data logistik BSN</p>
         </div>
 
-        <button 
+        <button
           onClick={handleExport}
           className="flex items-center justify-center gap-2 bg-white text-[#00664b] border border-zinc-200 hover:bg-emerald-50 px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold shadow-md cursor-pointer w-full md:w-auto"
         >
@@ -238,22 +238,22 @@ export default function LogAktifitas() {
         </button>
       </div>
 
-      {/* FILTER BOX */}
+      {}
       <div className="bg-white p-3 md:p-4 rounded-xl shadow-md border border-zinc-200/80 space-y-3">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="flex-1 relative flex items-center">
             <Search size={18} className="absolute left-3 text-zinc-400" />
-            <input 
-              type="text" 
+            <input
+              type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari kode atau nama barang..." 
+              placeholder="Cari kode atau nama barang..."
               className="w-full pl-10 pr-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-xs md:text-sm focus:outline-none focus:border-[#00664b]"
             />
           </div>
 
           <div className="grid grid-cols-2 md:flex items-center gap-2">
-            <select 
+            <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               className="bg-white border border-zinc-200 text-zinc-700 rounded-lg px-2.5 py-2 cursor-pointer font-medium text-xs md:text-sm focus:outline-none focus:border-[#00664b] w-full"
@@ -263,7 +263,7 @@ export default function LogAktifitas() {
               <option value="Keluar">Keluar</option>
             </select>
 
-            <select 
+            <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="bg-white border border-zinc-200 text-zinc-700 rounded-lg px-2.5 py-2 cursor-pointer font-medium text-xs md:text-sm focus:outline-none focus:border-[#00664b] w-full"
@@ -276,18 +276,18 @@ export default function LogAktifitas() {
           </div>
         </div>
 
-        {/* Filter Periode */}
+        {}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-zinc-100 text-xs text-zinc-600">
           <span className="font-semibold flex items-center gap-1">
             <Calendar size={14} className="text-[#00664b]" /> Filter periode:
           </span>
           <div className="flex flex-wrap gap-2">
-            <select 
+            <select
               value={periodMode}
               onChange={(e) => {
                 setPeriodMode(e.target.value);
-                setSelectedMonth(''); 
-                setSelectedYear('');  
+                setSelectedMonth('');
+                setSelectedYear('');
               }}
               className="bg-white border border-zinc-200 text-zinc-700 rounded-lg px-2.5 py-1.5 font-medium cursor-pointer focus:outline-none focus:border-[#00664b] text-xs"
             >
@@ -297,11 +297,11 @@ export default function LogAktifitas() {
             </select>
 
             {periodMode === 'Berdasarkan Bulan' && (
-              <select 
+              <select
                 value={selectedMonth}
                 onChange={(e) => {
                   setSelectedMonth(e.target.value);
-                  if (!selectedYear) setSelectedYear('2026'); 
+                  if (!selectedYear) setSelectedYear('2026');
                 }}
                 className="bg-white border border-zinc-200 text-zinc-700 rounded-lg px-2.5 py-1.5 font-medium cursor-pointer focus:outline-none focus:border-[#00664b] text-xs"
               >
@@ -311,7 +311,7 @@ export default function LogAktifitas() {
             )}
 
             {( (periodMode === 'Berdasarkan Bulan' && selectedMonth !== '') || periodMode === 'Berdasarkan Tahun' ) && (
-              <select 
+              <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
                 className="bg-white border border-zinc-200 text-zinc-700 rounded-lg px-2.5 py-1.5 font-medium cursor-pointer animate-in fade-in duration-200 focus:outline-none focus:border-[#00664b] text-xs"
@@ -344,10 +344,10 @@ export default function LogAktifitas() {
             <div className="bg-white border border-zinc-200 rounded-xl p-3 md:p-5 shadow-sm">
               <div className="flex flex-col sm:flex-row justify-between gap-3">
                 <div className="space-y-1">
-                  
-                  {/* 🔥 Kalimat UI diperbarui untuk menampilkan Unit Kerja */}
+
+                  {}
                   <p className="text-xs md:text-sm text-zinc-700 leading-relaxed">
-                    <span className="font-bold text-zinc-900">{item.requester}</span> 
+                    <span className="font-bold text-zinc-900">{item.requester}</span>
                     <span className="text-zinc-600"> dari unit kerja </span>
                     <span className="font-bold text-zinc-900">{item.unitKerja}</span>
                     {item.type === 'Masuk' ? (

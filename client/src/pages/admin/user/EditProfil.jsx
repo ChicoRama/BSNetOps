@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { User, Shield, Camera, Save, Building, Briefcase, Layers, CheckCircle2, XCircle } from 'lucide-react';
-import { supabase } from '../../../../supabaseClient'; 
+import { supabase } from '../../../../supabaseClient';
 import toast from 'react-hot-toast';
 
 const toTitleCase = (str) => {
@@ -11,14 +11,14 @@ export default function EditProfil() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [userEmail, setUserEmail] = useState('');
-  
+
   const [profile, setProfile] = useState({
     namaLengkap: '',
     nipPegawai: '',
-    cabang: '',       // Untuk KC Semarang, dll (kolom 'unit' di DB)
-    unitKerja: '',    // Untuk Admin, CWO, FA & FD, dll (kolom 'unit_kerja' di DB)
-    jabatan: '',      // Untuk role (Admin/Manager/User)
-    isSuspended: false, // Status aktif / ditangguhkan
+    cabang: '',
+    unitKerja: '',
+    jabatan: '',
+    isSuspended: false,
     avatar: null
   });
 
@@ -34,7 +34,7 @@ export default function EditProfil() {
     try {
       const activeUser = JSON.parse(localStorage.getItem('userProfile')) || JSON.parse(localStorage.getItem('userSession'));
       const email = activeUser?.email || activeUser?.mail || '';
-      
+
       if (!email) {
         setLoading(false);
         return;
@@ -54,8 +54,8 @@ export default function EditProfil() {
         setProfile({
           namaLengkap: data.nama_lengkap || data.username || '',
           nipPegawai: data.staff_id || '-',
-          cabang: data.unit || '',                     
-          unitKerja: data.unit_kerja || '',       
+          cabang: data.unit || '',
+          unitKerja: data.unit_kerja || '',
           jabatan: data.role ? data.role.charAt(0).toUpperCase() + data.role.slice(1) : 'User',
           isSuspended: data.is_suspended || false,
           avatar: data.avatar_url || null
@@ -91,7 +91,7 @@ export default function EditProfil() {
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
-    
+
     const toastId = toast.loading('Menyimpan perubahan profil...');
 
     try {
@@ -120,17 +120,17 @@ export default function EditProfil() {
         .update({
           nama_lengkap: profile.namaLengkap,
           username: profile.namaLengkap,
-          unit: profile.cabang,             
-          unit_kerja: profile.unitKerja,    
+          unit: profile.cabang,
+          unit_kerja: profile.unitKerja,
           avatar_url: avatarUrl
         })
         .eq('email', userEmail);
 
       if (updateError) throw updateError;
 
-      // 🔥 FIX AGAR TIDAK FORCE CLOSE KE LANDING PAGE (MERGE SESSION LAMA)
+
       const existingSession = JSON.parse(localStorage.getItem('userProfile')) || JSON.parse(localStorage.getItem('userSession')) || {};
-      
+
       const updatedSession = {
         ...existingSession,
         email: userEmail,
@@ -193,22 +193,22 @@ export default function EditProfil() {
                 <Camera size={18} />
               </button>
             </div>
-            
+
             <div className="text-center sm:text-left pb-1">
               <h4 className="text-sm font-bold text-zinc-800">Foto Profil</h4>
               <p className="text-xs text-zinc-400 mt-0.5">Rekomendasi rasio kotak persegi maks 2MB</p>
-              <input 
-                type="file" 
-                ref={fileInputRef} 
-                onChange={handleImageChange} 
-                accept="image/*" 
-                className="hidden" 
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleImageChange}
+                accept="image/*"
+                className="hidden"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {/* ROW 1 */}
+            {}
             <div className="space-y-1.5">
               <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Nama Lengkap</label>
               <div className="relative flex items-center">
@@ -225,16 +225,16 @@ export default function EditProfil() {
               </div>
             </div>
 
-            {/* ROW 2: CABANG & UNIT KERJA */}
+            {}
             <div className="space-y-1.5">
               <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Cabang</label>
               <div className="relative flex items-center">
                 <Building size={16} className="absolute left-3 text-zinc-400 z-10 pointer-events-none" />
-                <select 
-                  name="cabang" 
-                  value={profile.cabang} 
-                  onChange={handleChange} 
-                  className="w-full pl-10 pr-8 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#58a27d] focus:bg-white font-medium text-zinc-800 transition-colors cursor-pointer appearance-none" 
+                <select
+                  name="cabang"
+                  value={profile.cabang}
+                  onChange={handleChange}
+                  className="w-full pl-10 pr-8 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#58a27d] focus:bg-white font-medium text-zinc-800 transition-colors cursor-pointer appearance-none"
                   required
                 >
                   <option value="" disabled hidden>Pilih Unit</option>
@@ -253,17 +253,17 @@ export default function EditProfil() {
               <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Unit Kerja</label>
               <div className="relative flex items-center">
                 <Layers size={16} className="absolute left-3 text-zinc-400" />
-                <input 
-                  type="text" 
-                  name="unitKerja" 
-                  value={profile.unitKerja} 
-                  disabled 
-                  className="w-full pl-10 pr-4 py-2 bg-zinc-100 border border-zinc-200 rounded-lg text-sm text-zinc-500 font-medium cursor-not-allowed" 
+                <input
+                  type="text"
+                  name="unitKerja"
+                  value={profile.unitKerja}
+                  disabled
+                  className="w-full pl-10 pr-4 py-2 bg-zinc-100 border border-zinc-200 rounded-lg text-sm text-zinc-500 font-medium cursor-not-allowed"
                 />
               </div>
             </div>
 
-            {/* ROW 3: STATUS AKUN DI KIRI, JABATAN DI KANAN */}
+            {}
             <div className="space-y-1.5">
               <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Status Hak Akses</label>
               <div className={`w-full px-4 py-2 bg-zinc-100 border border-zinc-200 rounded-lg text-sm font-semibold flex items-center gap-2 ${profile.isSuspended ? 'text-red-600' : 'text-emerald-700'}`}>

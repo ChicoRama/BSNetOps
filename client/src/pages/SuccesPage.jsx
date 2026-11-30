@@ -8,7 +8,7 @@ export default function SuccessPage() {
     <main className="flex min-h-screen items-center justify-center bg-slate-100 px-6">
       <div className="w-full max-w-[400px] rounded-2xl bg-white p-8 text-center shadow-2xl">
         <FaCheckCircle className="mx-auto mb-4 text-6xl text-[#00634b]" />
-        
+
         <h1 className="mb-2 text-2xl font-bold text-[#00634b]">
           Verifikasi Berhasil! 🎉
         </h1>

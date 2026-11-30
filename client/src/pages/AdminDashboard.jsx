@@ -20,7 +20,7 @@ export default function AdminDashboard({ role = 'admin' }) {
       .channel('realtime-admin-dashboard')
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public' }, 
+        { event: '*', schema: 'public' },
         (payload) => {
           console.log('Realtime Update Diterima di Dashboard:', payload);
           fetchDashboardData(true);
@@ -64,7 +64,7 @@ export default function AdminDashboard({ role = 'admin' }) {
           totalStock += qty;
 
           const cat = item.category && item.category !== '-' ? item.category : 'Lainnya';
-          
+
           if (categoryMap[cat] === undefined) {
             categoryMap[cat] = 0;
           }
@@ -98,11 +98,11 @@ export default function AdminDashboard({ role = 'admin' }) {
       if (logData) {
         const formattedLogs = logData.map(log => {
           const logType = (log.type || '').trim();
-          
+
           if (logType === 'Keluar' || logType === 'Pengeluaran') {
             totalKeluarCount += (parseInt(log.qty) || 0);
           }
-          
+
           const displayDate = log.date || (log.created_at ? new Date(log.created_at).toLocaleDateString('id-ID') : '-');
 
           let unitDisplay = 'Gudang Pusat';
@@ -116,7 +116,7 @@ export default function AdminDashboard({ role = 'admin' }) {
           return {
             id: log.transaction_id || log.id,
             item: log.item_name,
-            unit: unitDisplay, 
+            unit: unitDisplay,
             type: logType === 'Pengeluaran' ? 'Keluar' : logType,
             date: displayDate
           };
@@ -149,12 +149,12 @@ export default function AdminDashboard({ role = 'admin' }) {
           <h3 className="text-zinc-500 text-sm font-medium">Total Barang Gudang</h3>
           <p className="text-3xl font-bold text-zinc-900 mt-2">{loading ? '...' : totalBarang.toLocaleString('id-ID')}</p>
         </div>
-        
+
         <div className="bg-white p-6 border border-zinc-200/80 rounded-xl shadow-md transition-all hover:scale-[1.01]">
           <h3 className="text-zinc-500 text-sm font-medium">Total Stok Masuk</h3>
           <p className="text-3xl font-bold text-zinc-900 mt-2">{loading ? '...' : barangMasuk.toLocaleString('id-ID')}</p>
         </div>
-        
+
         <div className="bg-white p-6 border border-zinc-200/80 rounded-xl shadow-md transition-all hover:scale-[1.01]">
           <h3 className="text-zinc-500 text-sm font-medium">Barang Keluar</h3>
           <p className="text-3xl font-bold text-red-600 mt-2">{loading ? '...' : barangKeluar.toLocaleString('id-ID')}</p>
@@ -178,8 +178,8 @@ export default function AdminDashboard({ role = 'admin' }) {
                     ))}
                   </Pie>
                   <Tooltip />
-                  <Legend 
-                    verticalAlign="bottom" 
+                  <Legend
+                    verticalAlign="bottom"
                     iconType="circle"
                     formatter={(value, entry) => {
                       const { payload } = entry;
@@ -217,7 +217,7 @@ export default function AdminDashboard({ role = 'admin' }) {
                   activityLogs.map((log, index) => (
                     <tr key={index} className="hover:bg-zinc-50/40 transition-colors">
                       <td className="py-4 px-2 font-medium text-zinc-900 truncate max-w-[150px]">{log.item}</td>
-                      <td className="py-4 px-2 font-bold text-[#00664b]">{log.unit}</td> 
+                      <td className="py-4 px-2 font-bold text-[#00664b]">{log.unit}</td>
                       <td className="py-4 px-2">
                         <span className={`px-2 py-0.5 text-xs font-semibold rounded-md ${log.type === 'Masuk' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                           {log.type}

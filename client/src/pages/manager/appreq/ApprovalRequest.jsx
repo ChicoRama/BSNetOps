@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Check, X, AlertCircle, X as CloseIcon, CheckSquare, MoreVertical, Download, ChevronLeft, ChevronRight } from 'lucide-react';
 import html2pdf from 'html2pdf.js';
-import TemplateDokumenA4 from '../../user/permintaan/TemplateDokumenA4'; 
-import { supabase } from '../../../../supabaseClient'; 
+import TemplateDokumenA4 from '../../user/permintaan/TemplateDokumenA4';
+import { supabase } from '../../../../supabaseClient';
 import toast from 'react-hot-toast';
 
 export default function ApprovalRequest() {
@@ -23,8 +23,8 @@ export default function ApprovalRequest() {
   const [selectedId, setSelectedId] = useState(null);
 
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [confirmType, setConfirmType] = useState(''); 
-  const [confirmTargets, setConfirmTargets] = useState([]); 
+  const [confirmType, setConfirmType] = useState('');
+  const [confirmTargets, setConfirmTargets] = useState([]);
 
   const [showBonPreview, setShowBonPreview] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -51,7 +51,7 @@ export default function ApprovalRequest() {
 
   const fetchRequestsFromSupabase = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
-    
+
     try {
       const { data, error } = await supabase
         .from('requests')
@@ -77,7 +77,7 @@ export default function ApprovalRequest() {
 
       if (error) throw error;
 
-      // 🔥 1. Ambil data user_roles (Tambah nama_lengkap biar pencarian lebih kuat)
+
       const { data: usersData } = await supabase
         .from('user_roles')
         .select('username, nama_lengkap, unit_kerja');
@@ -88,14 +88,14 @@ export default function ApprovalRequest() {
           let mainPriority = 'Rendah';
 
           if (itemPriorities.includes('Tinggi')) {
-            mainPriority = 'Tinggi'; 
+            mainPriority = 'Tinggi';
           } else if (itemPriorities.includes('Sedang')) {
-            mainPriority = 'Sedang'; 
+            mainPriority = 'Sedang';
           } else {
-            mainPriority = 'Rendah'; 
+            mainPriority = 'Rendah';
           }
 
-          // 🔥 2. Pencocokan kebal huruf besar/kecil & spasi (Anti-Gagal)
+
           const reqName = (req.nama_pemohon || '').trim().toLowerCase();
           const matchedUser = usersData?.find(u => {
             const uName = (u.username || '').trim().toLowerCase();
@@ -108,9 +108,9 @@ export default function ApprovalRequest() {
           return {
             id: req.id,
             namaPemohon: req.nama_pemohon,
-            unitKerja: unitKerja, // 🔥 Data Unit Kerja dimasukkan
+            unitKerja: unitKerja,
             unit: req.unit,
-            prioritas: mainPriority, 
+            prioritas: mainPriority,
             tanggal: req.tanggal,
             jam: req.jam,
             status: req.status,
@@ -120,8 +120,8 @@ export default function ApprovalRequest() {
               kodeBarang: item.kode_barang || '-',
               namaBarang: item.nama_barang,
               jumlahDiminta: item.jumlah_diminta,
-              jumlahDisetujui: item.jumlah_disetujui, 
-              prioritas: item.prioritas || 'Rendah', 
+              jumlahDisetujui: item.jumlah_disetujui,
+              prioritas: item.prioritas || 'Rendah',
               remark: item.remark || ''
             }))
           };
@@ -131,8 +131,8 @@ export default function ApprovalRequest() {
           if (!req.status) return false;
           const statusLower = req.status.toLowerCase();
 
-          return statusLower === 'menunggu manager' || 
-                 statusLower === 'selesai' || 
+          return statusLower === 'menunggu manager' ||
+                 statusLower === 'selesai' ||
                  statusLower === 'ditolak';
         });
 
@@ -154,14 +154,14 @@ export default function ApprovalRequest() {
   const filteredRequests = requests.filter(r => {
     const matchTab = activeTab === 'Semua' ? true : r.status?.toLowerCase() === activeTab.toLowerCase();
     const matchPriority = selectedPriority === 'Semua Prioritas' ? true : r.prioritas === selectedPriority;
-    
-    // 🔥 Search query sekarang bisa mencari berdasarkan Unit Kerja
-    const matchSearch = 
-      r.namaPemohon.toLowerCase().includes(searchQuery.toLowerCase()) || 
+
+
+    const matchSearch =
+      r.namaPemohon.toLowerCase().includes(searchQuery.toLowerCase()) ||
       r.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (r.unitKerja && r.unitKerja.toLowerCase().includes(searchQuery.toLowerCase())) ||
       r.items.some(item => item.namaBarang.toLowerCase().includes(searchQuery.toLowerCase()));
-    
+
     return matchTab && matchPriority && matchSearch;
   });
 
@@ -169,12 +169,12 @@ export default function ApprovalRequest() {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedRequests = filteredRequests.slice(startIndex, startIndex + itemsPerPage);
 
-  const selectableRequests = activeTab === 'Semua' 
+  const selectableRequests = activeTab === 'Semua'
     ? paginatedRequests.filter(r => r.status?.toLowerCase() === 'menunggu manager')
     : paginatedRequests;
 
   const handleSelectRow = (e, id) => {
-    e.stopPropagation(); 
+    e.stopPropagation();
     setSelectedRows(prev => prev.includes(id) ? prev.filter(rowId => rowId !== id) : [...prev, id]);
   };
 
@@ -206,7 +206,7 @@ export default function ApprovalRequest() {
         for (const req of targetRequests) {
           for (const item of req.items) {
             const qtyToProcess = item.jumlahDisetujui !== null && item.jumlahDisetujui !== undefined ? item.jumlahDisetujui : item.jumlahDiminta;
-            
+
             const { data: itemData } = await supabase
               .from('items')
               .select('id, name, stock')
@@ -215,7 +215,7 @@ export default function ApprovalRequest() {
 
             if (itemData && itemData.stock < qtyToProcess) {
               toast.error(`Gagal: Stok "${item.namaBarang}" tidak mencukupi! (Sisa: ${itemData.stock}, Disetujui: ${qtyToProcess})`, { id: toastId, duration: 5000 });
-              return; 
+              return;
             }
           }
         }
@@ -308,8 +308,8 @@ export default function ApprovalRequest() {
 
   const isApproved = activeDetail?.status?.toLowerCase() === 'selesai';
 
-  // 🔥 Request yang sampai ke antrian Manager (Menunggu Manager/Selesai/Ditolak) sudah pasti
-  // sudah di-ACC & diserahkan oleh Admin duluan, jadi QR Admin tidak perlu nunggu status "Selesai".
+
+
   const isHandedOverByAdmin = !!activeDetail;
 
   const qrAdmin = isHandedOverByAdmin ? `https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=Disetujui_Oleh_Admin_Agus_ID:${activeDetail?.id}` : null;
@@ -317,7 +317,7 @@ export default function ApprovalRequest() {
 
   const mappedFormData = activeDetail ? {
     divisi: activeDetail.unit,
-    unitKerja: activeDetail.unitKerja, // 🔥 Dikirimkan juga barangkali bon-nya butuh
+    unitKerja: activeDetail.unitKerja,
     alasanDibutuhkan: activeDetail.keperluan,
     namaLengkap: activeDetail.namaPemohon,
     status: activeDetail.status,
@@ -337,17 +337,17 @@ export default function ApprovalRequest() {
 
   return (
     <div className="w-full relative animate-in fade-in slide-in-from-bottom-4 duration-500 text-zinc-800">
-      
+
       <div className="space-y-5">
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">Final Approval Manager</h2>
           <p className="text-xs text-white font-medium mt-0.5">Tinjau permohonan yang telah diproses Admin dan berikan persetujuan final.</p>
         </div>
 
-        {/* Tab Filter */}
+        {}
         <div className="flex items-center gap-6 border-b border-[#00664b]/20 text-sm overflow-x-auto">
           {['Menunggu Manager', 'Selesai', 'Ditolak','Semua'].map((status) => (
-            <button 
+            <button
               key={status}
               onClick={() => setActiveTab(status)}
               className={`pb-2.5 flex items-center gap-2 border-b-2 transition-all cursor-pointer text-white capitalize whitespace-nowrap ${
@@ -356,28 +356,28 @@ export default function ApprovalRequest() {
             >
               <span>{status === 'Menunggu Manager' ? 'Menunggu Persetujuan' : status}</span>
               <span className="bg-[#00664b] text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">
-                {status === 'Semua' 
-                  ? requests.length 
+                {status === 'Semua'
+                  ? requests.length
                   : requests.filter(r => r.status?.toLowerCase() === status.toLowerCase()).length}
               </span>
             </button>
           ))}
         </div>
 
-        {/* Action Bar */}
+        {}
         <div className="flex items-center justify-between bg-white p-3 rounded-xl shadow-sm border border-zinc-200 overflow-hidden">
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto flex-1">
             <div className="relative w-full max-w-md">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-              <input 
-                type="text" 
+              <input
+                type="text"
                 placeholder="Cari ID, pemohon, unit kerja, atau barang..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-xs focus:outline-none focus:border-[#00664b] transition-colors"
               />
             </div>
-            <select 
+            <select
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
               className="w-full sm:w-auto bg-zinc-50 border border-zinc-200 rounded-lg px-3 py-2 text-xs font-medium text-zinc-600 focus:outline-none focus:border-[#00664b] cursor-pointer"
@@ -389,10 +389,10 @@ export default function ApprovalRequest() {
             </select>
           </div>
 
-          <div 
+          <div
             className={`transition-all duration-500 ease-out overflow-hidden flex items-center ${
-              selectedRows.length > 0 
-                ? 'opacity-100 translate-x-0 max-w-[500px] ml-4' 
+              selectedRows.length > 0
+                ? 'opacity-100 translate-x-0 max-w-[500px] ml-4'
                 : 'opacity-0 translate-x-12 max-w-0 ml-0 pointer-events-none'
             }`}
           >
@@ -400,13 +400,13 @@ export default function ApprovalRequest() {
               <span className="text-xs font-bold text-zinc-500 mr-3 whitespace-nowrap">
                 {selectedRows.length} Terpilih
               </span>
-              <button 
+              <button
                 onClick={() => triggerConfirmation('Selesai', selectedRows)}
                 className="flex items-center gap-1.5 px-4 py-2 bg-[#00664b] hover:bg-[#00553e] text-white text-xs font-bold rounded-lg shadow-sm transition-all cursor-pointer mr-2 whitespace-nowrap"
               >
                 <Check size={14} /> Setujui Semua
               </button>
-              <button 
+              <button
                 onClick={() => triggerConfirmation('Ditolak', selectedRows)}
                 className="flex items-center gap-1.5 px-4 py-2 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap"
               >
@@ -416,7 +416,7 @@ export default function ApprovalRequest() {
           </div>
         </div>
 
-        {/* Tabel Request */}
+        {}
         <div className="bg-white border border-zinc-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
           <div className="overflow-x-auto flex-1">
             <table className="w-full text-left border-collapse">
@@ -424,7 +424,7 @@ export default function ApprovalRequest() {
                 <tr className="border-b border-zinc-100 text-[11px] font-bold text-white uppercase bg-[#58a27d]">
                   <th className="py-3 px-4 w-12 text-center">
                     {['Menunggu Manager', 'Semua'].includes(activeTab) && selectableRequests.length > 0 && (
-                      <input 
+                      <input
                         type="checkbox"
                         checked={selectedRows.length === selectableRequests.length && selectableRequests.length > 0}
                         onChange={handleSelectAll}
@@ -449,24 +449,24 @@ export default function ApprovalRequest() {
                   </tr>
                 ) : (
                   paginatedRequests.map((item) => (
-                    <tr 
+                    <tr
                       key={item.id}
                       onClick={() => handleOpenModal(item.id)}
                       className={`hover:bg-zinc-50/80 transition-colors cursor-pointer ${selectedRows.includes(item.id) ? 'bg-emerald-50/40' : ''}`}
                     >
                       <td className="py-4 px-4 text-center">
                         {item.status?.toLowerCase() === 'menunggu manager' && (
-                          <input 
+                          <input
                             type="checkbox"
                             checked={selectedRows.includes(item.id)}
                             onChange={(e) => handleSelectRow(e, item.id)}
-                            onClick={(e) => e.stopPropagation()} 
+                            onClick={(e) => e.stopPropagation()}
                             className="w-3.5 h-3.5 rounded border-zinc-300 text-[#00664b] focus:ring-[#00664b] cursor-pointer accent-[#00664b]"
                           />
                         )}
                       </td>
                       <td className="py-4 px-2 font-mono font-bold text-zinc-900">{item.id}</td>
-                      
+
                       <td className="py-4 px-4 max-w-[150px]">
                         <div className="flex flex-col">
                           <span className="font-bold text-zinc-800 break-words">{item.namaPemohon}</span>
@@ -474,7 +474,7 @@ export default function ApprovalRequest() {
                           <span className="text-[9px] text-zinc-400">{item.unit}</span>
                         </div>
                       </td>
-                      
+
                       <td className="py-4 px-4">
                         <span className="font-semibold text-zinc-700 block truncate max-w-[200px]">
                           {item.items.map(i => i.namaBarang).join(', ')}
@@ -483,8 +483,8 @@ export default function ApprovalRequest() {
                       </td>
                       <td className="py-4 px-4 text-center">
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-black border ${
-                          item.prioritas === 'Tinggi' ? 'bg-red-50 text-red-600 border-red-200' : 
-                          item.prioritas === 'Sedang' ? 'bg-yellow-50 text-yellow-600 border-yellow-200' : 
+                          item.prioritas === 'Tinggi' ? 'bg-red-50 text-red-600 border-red-200' :
+                          item.prioritas === 'Sedang' ? 'bg-yellow-50 text-yellow-600 border-yellow-200' :
                           'bg-gray-100 text-gray-600 border-gray-200'
                         }`}>
                           {item.prioritas}
@@ -518,7 +518,7 @@ export default function ApprovalRequest() {
             </table>
           </div>
 
-          {/* 🔥 PAGINATION CONTROLS */}
+          {}
           {totalPages > 1 && (
             <div className="flex items-center justify-between px-6 py-4 border-t border-zinc-100 bg-zinc-50/50">
               <span className="text-xs text-zinc-500 font-medium">
@@ -548,17 +548,17 @@ export default function ApprovalRequest() {
         </div>
       </div>
 
-      {/* MODAL LEVEL 1: DETAIL PERMINTAAN */}
+      {}
       {isModalOpen && activeDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden animate-in zoom-in-95 duration-200 relative flex flex-col max-h-[90vh]">
-            
+
             <div className="flex items-center justify-between p-5 border-b border-zinc-100 bg-zinc-50/50">
               <div>
                 <h3 className="text-base font-black text-zinc-900 tracking-tight">Detail Berkas Permintaan</h3>
                 <p className="text-[10px] font-mono font-bold text-[#00664b] mt-0.5 tracking-wider">{activeDetail.id}</p>
               </div>
-              <button 
+              <button
                 onClick={() => setIsModalOpen(false)}
                 className="p-1.5 bg-white border border-zinc-200 text-zinc-400 hover:text-red-500 hover:border-red-200 rounded-lg transition-colors cursor-pointer"
               >
@@ -567,7 +567,7 @@ export default function ApprovalRequest() {
             </div>
 
             <div className="p-6 space-y-6 text-xs font-medium text-zinc-700 overflow-y-auto">
-              
+
               <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-100 grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div>
                   <span className="block text-[10px] text-zinc-400 font-bold uppercase mb-1">Nama Pemohon</span>
@@ -634,19 +634,19 @@ export default function ApprovalRequest() {
             <div className="p-5 border-t border-zinc-100 bg-zinc-50 flex flex-col gap-3 shrink-0">
               {activeDetail.status?.toLowerCase() === 'menunggu manager' ? (
                 <div className="flex items-center gap-3">
-                  <button 
+                  <button
                     onClick={() => setShowBonPreview(true)}
                     className="flex-1 py-2.5 border border-[#00664b] text-[#00664b] bg-white hover:bg-[#e7f0ec] text-xs font-bold rounded-xl transition-colors shadow-sm cursor-pointer"
                   >
                     Lihat Bon
                   </button>
-                  <button 
+                  <button
                     onClick={() => triggerConfirmation('Selesai', [activeDetail.id])}
                     className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-[#00664b] hover:bg-[#004d38] text-white text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer"
                   >
                     <Check size={16} /> Setujui & Proses Stok
                   </button>
-                  <button 
+                  <button
                     onClick={() => triggerConfirmation('Ditolak', [activeDetail.id])}
                     className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer"
                   >
@@ -658,7 +658,7 @@ export default function ApprovalRequest() {
                   <div className="font-bold text-xs text-zinc-400 uppercase tracking-wider bg-zinc-200/50 px-3 py-1.5 rounded-lg border border-zinc-200">
                     Status: <span className={activeDetail.status?.toLowerCase() === 'selesai' ? 'text-emerald-600' : 'text-red-600'}>{activeDetail.status}</span>
                   </div>
-                  <button 
+                  <button
                     onClick={() => setShowBonPreview(true)}
                     className="px-6 py-2.5 border border-[#00664b] text-[#00664b] bg-white hover:bg-[#e7f0ec] text-xs font-bold rounded-xl transition-colors shadow-sm cursor-pointer"
                   >
@@ -677,7 +677,7 @@ export default function ApprovalRequest() {
             <div className={`mx-auto w-12 h-12 flex items-center justify-center rounded-full shadow-sm border ${confirmType === 'Selesai' ? 'bg-emerald-50 border-emerald-100 text-[#00664b]' : 'bg-red-50 border-red-100 text-red-500'}`}>
               <AlertCircle size={24} />
             </div>
-            
+
             <div className="space-y-1">
               <h4 className="text-sm font-black text-zinc-900">Konfirmasi Persetujuan Final</h4>
               <p className="text-xs text-zinc-500 leading-relaxed">
@@ -698,7 +698,7 @@ export default function ApprovalRequest() {
             </div>
 
             <div className="flex gap-2.5 pt-2">
-              <button 
+              <button
                 onClick={handleFinalAction}
                 className={`flex-1 py-2.5 text-white text-xs font-bold rounded-lg cursor-pointer shadow-md transition-colors ${
                   confirmType === 'Selesai' ? 'bg-[#00664b] hover:bg-[#004d38]' : 'bg-red-600 hover:bg-red-700'
@@ -706,7 +706,7 @@ export default function ApprovalRequest() {
               >
                 Ya, Konfirmasi
               </button>
-              <button 
+              <button
                 onClick={() => setIsConfirmOpen(false)}
                 className="flex-1 py-2.5 bg-white border border-zinc-200 text-zinc-500 hover:bg-zinc-50 text-xs font-bold rounded-lg cursor-pointer transition-colors"
               >
@@ -720,7 +720,7 @@ export default function ApprovalRequest() {
       {showBonPreview && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95 duration-200">
           <div className="bg-zinc-200 rounded-2xl shadow-2xl flex flex-col w-full max-w-4xl max-h-[95vh] overflow-hidden relative">
-            
+
             <div className="px-6 py-4 bg-white border-b border-zinc-300 flex justify-between items-center z-20 shadow-sm">
               <h2 className="text-lg font-bold text-gray-800">Preview Bon Barang</h2>
               <div className="flex items-center gap-3">
@@ -737,13 +737,13 @@ export default function ApprovalRequest() {
                 <button onClick={() => { setShowBonPreview(false); setIsMenuOpen(false); }} className="p-1.5 text-zinc-400 hover:text-red-500 rounded-lg cursor-pointer"><CloseIcon size={20} /></button>
               </div>
             </div>
-            
+
             <div className="flex-1 overflow-auto p-8 flex justify-center bg-zinc-200">
               <div className="shadow-lg border border-zinc-300 bg-white">
-                <TemplateDokumenA4 
+                <TemplateDokumenA4
                   ref={printRef}
-                  formData={mappedFormData} 
-                  daftarBarang={mappedDaftarBarang} 
+                  formData={mappedFormData}
+                  daftarBarang={mappedDaftarBarang}
                 />
               </div>
             </div>

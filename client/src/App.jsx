@@ -18,22 +18,22 @@ import ManagerDashboard from "./pages/ManagerDashboard.jsx";
 import UserDashboard from "./pages/UserDashboard.jsx";
 
 import StokBarang from './pages/admin/stokbarang/StokBarang';
-import UserManagement from './pages/admin/manajemenuser/UserManagement'; 
+import UserManagement from './pages/admin/manajemenuser/UserManagement';
 import KategoriBarang from './pages/admin/kategoribarang/KategoriBarang';
-import LogAktifitasAdmin from './pages/admin/log/LogAktifitas.jsx'; 
+import LogAktifitasAdmin from './pages/admin/log/LogAktifitas.jsx';
 import EditProfil from './pages/admin/user/EditProfil';
 import PenyetujuanBarang from './pages/admin/penyetujuan/PenyetujuanBarang';
 
 import ApprovalRequest from './pages/manager/appreq/ApprovalRequest';
-import ActivityLogManager from './pages/manager/actlog/ActivityLog.jsx'; 
+import ActivityLogManager from './pages/manager/actlog/ActivityLog.jsx';
 
 import Aset from './pages/user/aset/Aset';
 import AjukanPermintaan from './pages/user/permintaan/AjukanPermintaan';
 import RiwayatPermintaan from './pages/user/riwayat/RiwayatPermintaan';
 
-// =====================================================================
-// 🌐 KOMPONEN BUNGKUS DOKUMEN PUBLIK (BUATAN TEMANMU)
-// =====================================================================
+
+
+
 function PublicDocLayout({ title, subtitle, children }) {
   return (
     <div className="flex-1 min-h-screen flex flex-col font-sans select-none" style={{ fontFamily: "'Poppins', sans-serif" }}>
@@ -62,31 +62,31 @@ function PublicDocLayout({ title, subtitle, children }) {
   );
 }
 
-// =====================================================================
-// 🏢 KOMPONEN LAYOUT DASHBOARD
-// =====================================================================
+
+
+
 function DashboardLayout({ role, currentView, setCurrentView, children }) {
   const [isOpen, setIsOpen] = useState(() => JSON.parse(localStorage.getItem('sidebarOpen')) ?? true);
 
-  useEffect(() => { 
-    localStorage.setItem('sidebarOpen', JSON.stringify(isOpen)); 
+  useEffect(() => {
+    localStorage.setItem('sidebarOpen', JSON.stringify(isOpen));
   }, [isOpen]);
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-zinc-50 select-none">
-      <Sidebar 
-        role={role} 
-        isOpen={isOpen} 
-        setIsOpen={setIsOpen} 
-        currentView={currentView} 
-        setCurrentView={setCurrentView} 
+      <Sidebar
+        role={role}
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+        currentView={currentView}
+        setCurrentView={setCurrentView}
       />
       <div className="flex-1 h-screen flex flex-col overflow-hidden bg-gradient-to-b from-[#00664b]/90 via-zinc-70 to-zinc-30">
-        <Header 
-          isOpen={isOpen} 
-          setIsOpen={setIsOpen} 
-          role={role} 
-          setCurrentView={setCurrentView} 
+        <Header
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+          role={role}
+          setCurrentView={setCurrentView}
         />
         <main className="flex-1 p-8 overflow-y-auto animate-in fade-in duration-700">
           {children}
@@ -96,25 +96,25 @@ function DashboardLayout({ role, currentView, setCurrentView, children }) {
   );
 }
 
-// =====================================================================
-// 🔒 KOMPONEN PROTEKSI RUTE (ROUTE GUARD)
-// =====================================================================
+
+
+
 function ProtectedRoute({ allowedRole, children }) {
-  // Cek token dan profil
+
   const token = localStorage.getItem('token') || localStorage.getItem('access_token');
   const userProfile = JSON.parse(localStorage.getItem('userProfile') || '{}');
-  
-  // 1. Tolak kalau nggak ada token
+
+
   if (!token) {
     return <Navigate to="/login" replace />;
   }
 
-  // 2. Paksa Reset Password kalau ini login pertama (is_first_login true)
+
   if (userProfile.is_first_login === true) {
     return <Navigate to="/reset-password" replace state={{ forceReset: true }} />;
   }
 
-  // 3. Cek kesesuaian Role
+
   const userRole = (userProfile.role || '').toLowerCase();
   if (allowedRole && userRole !== allowedRole.toLowerCase()) {
     return <Navigate to={`/${userRole}`} replace />;
@@ -141,8 +141,8 @@ export default function App() {
 
   return (
     <AppRouter>
-      <Toaster 
-        position="top-center" 
+      <Toaster
+        position="top-center"
         reverseOrder={false}
         gutter={8}
         toastOptions={{
@@ -165,19 +165,19 @@ export default function App() {
             fontWeight: '600',
             padding: '12px 16px',
           }
-        }} 
+        }}
       />
 
       <Routes>
-        {/* ================= ROUTE PUBLIK ================= */}
+        {}
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        
-        {/* Halaman Reset Password Wajib Ada */}
+
+        {}
         <Route path="/reset-password" element={<ResetPassword />} />
 
-        {/* =============== ROUTE DOKUMEN PUBLIK =============== */}
+        {}
         <Route path="/kebijakan-privasi" element={
           <PublicDocLayout title="Kebijakan Privasi" subtitle="Dokumen Kebijakan Internal">
             <KebijakanPrivasi />
@@ -194,7 +194,7 @@ export default function App() {
           </PublicDocLayout>
         } />
 
-        {/* ================= ROUTE ROLE: ADMIN ================= */}
+        {}
         <Route path="/admin" element={
           <ProtectedRoute allowedRole="admin">
             <DashboardLayout role="admin" currentView={currentView} setCurrentView={setCurrentView}>
@@ -203,25 +203,25 @@ export default function App() {
               {currentView === 'manajemen-user' && <UserManagement />}
               {currentView === 'kategori-barang' && <KategoriBarang />}
               {currentView === 'penyetujuan-barang' && <PenyetujuanBarang />}
-              {currentView === 'log-aktifitas' && <LogAktifitasAdmin />} 
+              {currentView === 'log-aktifitas' && <LogAktifitasAdmin />}
               {currentView === 'edit-profil' && <EditProfil />}
             </DashboardLayout>
           </ProtectedRoute>
         } />
 
-        {/* ================= ROUTE ROLE: MANAGER ================= */}
+        {}
         <Route path="/manager" element={
           <ProtectedRoute allowedRole="manager">
             <DashboardLayout role="manager" currentView={currentView} setCurrentView={setCurrentView}>
               {currentView === 'dashboard' && <ManagerDashboard />}
               {currentView === 'approval-request' && <ApprovalRequest />}
               {currentView === 'edit-profil' && <EditProfil />}
-              {currentView === 'activity-log' && <ActivityLogManager/>} 
+              {currentView === 'activity-log' && <ActivityLogManager/>}
             </DashboardLayout>
           </ProtectedRoute>
         } />
 
-        {/* ================= ROUTE ROLE: USER ================= */}
+        {}
         <Route path="/user" element={
           <ProtectedRoute allowedRole="user">
             <DashboardLayout role="user" currentView={currentView} setCurrentView={setCurrentView}>

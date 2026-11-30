@@ -9,17 +9,17 @@ export default function ActivityLog() {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  
+
   const [typeFilter, setTypeFilter] = useState('Semua Transaksi');
   const [statusFilter, setStatusFilter] = useState('Semua Status');
-  const [periodMode, setPeriodMode] = useState('Semua Waktu'); 
+  const [periodMode, setPeriodMode] = useState('Semua Waktu');
   const [selectedMonth, setSelectedMonth] = useState('');
   const [selectedYear, setSelectedYear] = useState('');
 
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  const [exportType, setExportType] = useState('bulanan'); 
-  const [exportMonth, setExportMonth] = useState(new Date().getMonth()); 
-  const [exportYear, setExportYear] = useState(new Date().getFullYear()); 
+  const [exportType, setExportType] = useState('bulanan');
+  const [exportMonth, setExportMonth] = useState(new Date().getMonth());
+  const [exportYear, setExportYear] = useState(new Date().getFullYear());
 
   const bulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   const tahunList = ["2024", "2025", "2026", "2027"];
@@ -32,7 +32,7 @@ export default function ActivityLog() {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'activity_logs' },
-        () => fetchLogs(true) 
+        () => fetchLogs(true)
       )
       .subscribe();
 
@@ -63,7 +63,7 @@ export default function ActivityLog() {
         const formatted = logData.map(item => {
           const logType = (item.type || '').trim();
           const normalizedType = logType === 'Pengeluaran' ? 'Keluar' : logType;
-          
+
           let targetUnit = '';
           if (normalizedType === 'Keluar') {
             const matchedRequest = reqData?.find(r => r.id === item.transaction_id);
@@ -75,7 +75,7 @@ export default function ActivityLog() {
 
           let mappedStatus = 'Approved';
           const rawStatus = (item.status || '').toLowerCase();
-          
+
           if (rawStatus.includes('menunggu') || rawStatus === 'pending') {
             mappedStatus = 'Pending';
           } else if (rawStatus.includes('tolak') || rawStatus === 'rejected') {
@@ -87,14 +87,14 @@ export default function ActivityLog() {
           return {
             id: item.transaction_id,
             requester: item.requester,
-            unitKerja: unitKerja, 
+            unitKerja: unitKerja,
             itemName: item.item_name,
             qty: item.qty,
             dateRaw: item.created_at ? new Date(item.created_at) : new Date(),
             date: item.date || new Date(item.created_at).toISOString().split('T')[0],
             status: mappedStatus,
             type: normalizedType,
-            unit: targetUnit 
+            unit: targetUnit
           };
         });
         setHistory(formatted);
@@ -106,11 +106,11 @@ export default function ActivityLog() {
     }
   };
 
-  // =====================================================================
-  // 🟢 EXPORT 1: LAPORAN OPNAME STOK
-  // =====================================================================
+
+
+
   const exportLaporanOpname = async () => {
-    setIsExportModalOpen(false); 
+    setIsExportModalOpen(false);
     const toastId = toast.loading('Menyiapkan rekapitulasi stok...');
     try {
       let startOfPeriod, endOfPeriod, namaPeriode;
@@ -135,7 +135,7 @@ export default function ActivityLog() {
 
       if (!validItems || validItems.length === 0) {
         toast.error(`Data kosong di ${namaPeriode}.`, { id: toastId });
-        return; 
+        return;
       }
 
       const { data: reqData } = await supabase
@@ -158,7 +158,7 @@ export default function ActivityLog() {
           if (status.includes('setuju') || status.includes('selesai') || status.includes('approve')) {
              return sum + Number(curr.jumlah_disetujui ?? curr.jumlah_diminta ?? 0);
           }
-          return sum; 
+          return sum;
         }, 0);
 
         const totalMasuk = validInData.filter(r => r.kode_barang === item.id).reduce((sum, curr) => sum + Number(curr.jumlah_masuk || 0), 0);
@@ -287,23 +287,23 @@ export default function ActivityLog() {
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       saveAs(blob, `Laporan_Opname_${namaPeriode.replace(/\s+/g, '_')}.xlsx`);
-      
+
       toast.success(`Laporan ${namaPeriode} berhasil diunduh!`, { id: toastId });
-    } catch (error) { 
-      toast.error(`Gagal: ${error.message}`, { id: toastId, duration: 6000 }); 
+    } catch (error) {
+      toast.error(`Gagal: ${error.message}`, { id: toastId, duration: 6000 });
     }
   };
 
-  // =====================================================================
-  // 🟢 EXPORT 2: LOG AKTIVITAS (SESUAI DENGAN GAMBAR PRESISI)
-  // =====================================================================
+
+
+
   const handleExportLog = async () => {
     const toastId = toast.loading('Memproses export log aktivitas...');
     try {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet('Log Aktifitas BSN');
 
-      // Lebar kolom sesuai kebutuhan
+
       worksheet.columns = [
         { key: 'no', width: 6 },
         { key: 'id', width: 22 },
@@ -317,7 +317,7 @@ export default function ActivityLog() {
         { key: 'status', width: 16 }
       ];
 
-      // Row 1: Table Header langsung di paling atas
+
       const headers = ['No', 'ID Transaksi', 'Tanggal', 'Pemohon/Aktor', 'Unit Kerja', 'Jenis', 'Nama Barang', 'Jumlah', 'Cabang Tujuan', 'Status'];
       const headerRow = worksheet.getRow(1);
       headerRow.height = 24;
@@ -326,7 +326,7 @@ export default function ActivityLog() {
         const cell = headerRow.getCell(idx + 1);
         cell.value = h;
         cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF00664B' } }; // Green Dark Emerald BSN
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF00664B' } };
         cell.alignment = { vertical: 'middle', horizontal: 'center' };
         cell.border = {
           top: { style: 'thin', color: { argb: 'FF000000' } },
@@ -336,12 +336,12 @@ export default function ActivityLog() {
         };
       });
 
-      // Data Rows mulai dari Row 2
+
       filteredHistory.forEach((item, index) => {
         const row = worksheet.getRow(2 + index);
         row.height = 20;
 
-        // Tanggal format YYYY-MM-DD sesuai sampel gambar
+
         let formattedDate = item.date;
         if (item.dateRaw instanceof Date && !isNaN(item.dateRaw)) {
           const yyyy = item.dateRaw.getFullYear();
@@ -373,10 +373,10 @@ export default function ActivityLog() {
             right: { style: 'thin', color: { argb: 'FF000000' } }
           };
 
-          // Alignment persis Excel sampel:
-          // Nama barang (c=7) & Pemohon/Aktor (c=4) & Unit Kerja (c=5) -> Rata Kiri
-          // Jumlah (c=8) -> Rata Kanan
-          // Lainnya -> Rata Tengah
+
+
+
+
           if (c === 7 || c === 4 || c === 5) {
             cell.alignment = { vertical: 'middle', horizontal: 'left' };
           } else if (c === 8) {
@@ -425,7 +425,7 @@ export default function ActivityLog() {
     }
 
     const query = searchQuery.toLowerCase();
-    const matchSearch = 
+    const matchSearch =
       item.requester.toLowerCase().includes(query) ||
       item.itemName.toLowerCase().includes(query) ||
       item.id.toLowerCase().includes(query) ||
@@ -444,14 +444,14 @@ export default function ActivityLog() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button 
+          <button
             onClick={() => setIsExportModalOpen(true)}
             className="flex items-center justify-center gap-2 bg-white text-[#00664b] border-2 border-[#00664b] hover:bg-emerald-50 px-4 py-2 rounded-xl text-sm font-bold shadow-md cursor-pointer"
           >
             <Download size={16} /> Laporan Opname
           </button>
 
-          <button 
+          <button
             onClick={handleExportLog}
             className="flex items-center justify-center gap-2 bg-white text-[#00664b] border-2 border-[#00664b] hover:bg-emerald-50 px-4 py-2 rounded-xl text-sm font-bold shadow-md cursor-pointer"
           >
@@ -460,22 +460,22 @@ export default function ActivityLog() {
         </div>
       </div>
 
-      {/* FILTER BOX */}
+      {}
       <div className="bg-white p-4 rounded-xl shadow-md border border-zinc-200/80 space-y-3">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="flex-1 relative flex items-center">
             <Search size={18} className="absolute left-3 text-zinc-400" />
-            <input 
-              type="text" 
+            <input
+              type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari berdasarkan kode, nama barang, atau unit kerja..." 
+              placeholder="Cari berdasarkan kode, nama barang, atau unit kerja..."
               className="w-full pl-10 pr-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b]"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <select 
+            <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               className="bg-white border border-zinc-200 text-zinc-700 rounded-lg px-3 py-2 cursor-pointer font-medium text-sm focus:outline-none focus:border-[#00664b]"
@@ -485,7 +485,7 @@ export default function ActivityLog() {
               <option value="Keluar">Keluar</option>
             </select>
 
-            <select 
+            <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="bg-white border border-zinc-200 text-zinc-700 rounded-lg px-3 py-2 cursor-pointer font-medium text-sm focus:outline-none focus:border-[#00664b]"
@@ -502,7 +502,7 @@ export default function ActivityLog() {
           <span className="font-semibold flex items-center gap-1">
             <Calendar size={14} className="text-[#00664b]" /> Filter periode:
           </span>
-          <select 
+          <select
             value={periodMode}
             onChange={(e) => {
               setPeriodMode(e.target.value);
@@ -517,7 +517,7 @@ export default function ActivityLog() {
           </select>
 
           {periodMode === 'Berdasarkan Bulan' && (
-            <select 
+            <select
               value={selectedMonth}
               onChange={(e) => {
                 setSelectedMonth(e.target.value);
@@ -531,7 +531,7 @@ export default function ActivityLog() {
           )}
 
           {( (periodMode === 'Berdasarkan Bulan' && selectedMonth !== '') || periodMode === 'Berdasarkan Tahun' ) && (
-            <select 
+            <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
               className="bg-white border border-zinc-200 text-zinc-700 rounded-lg px-3 py-1.5 font-medium cursor-pointer animate-in fade-in duration-200 focus:outline-none focus:border-[#00664b]"
@@ -543,7 +543,7 @@ export default function ActivityLog() {
         </div>
       </div>
 
-      {/* DAFTAR LOG AKTIVITAS */}
+      {}
       {loading ? (
         <div className="p-12 text-center text-xs text-zinc-400 bg-white rounded-xl shadow-sm border border-zinc-200">
           Memuat data log...
@@ -564,9 +564,9 @@ export default function ActivityLog() {
             <div className="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm">
               <div className="flex flex-col sm:flex-row justify-between gap-4">
                 <div className="space-y-1">
-                  
+
                   <p className="text-sm text-zinc-700 leading-relaxed">
-                    <span className="font-bold text-zinc-900">{item.requester}</span> 
+                    <span className="font-bold text-zinc-900">{item.requester}</span>
                     <span className="text-zinc-600"> dari unit kerja </span>
                     <span className="font-bold text-zinc-900">{item.unitKerja}</span>
                     {item.type === 'Masuk' ? (
@@ -580,13 +580,13 @@ export default function ActivityLog() {
                   <div className="flex gap-4 text-xs text-zinc-400 pt-1">
                     <span><Hash size={12} className="inline mr-1" />{item.id}</span>
                     <span><Clock size={12} className="inline mr-1" />{item.date}</span>
-                    
+
                     {item.type === 'Keluar' ? (
                       <span className="text-[#00664b] font-medium"><MapPin size={12} className="inline mr-1" />{item.unit}</span>
                     ) : (
                       <span className="text-zinc-500 font-medium"><MapPin size={12} className="inline mr-1" />Gudang Pusat</span>
                     )}
-                    
+
                   </div>
                 </div>
 
@@ -594,7 +594,7 @@ export default function ActivityLog() {
                   <span className={`px-3 py-1.5 rounded-md text-xs font-bold border ${item.type === 'Masuk' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
                     <Package size={14} className="inline mr-1" /> {item.type}
                   </span>
-                  
+
                   <span className={`px-3 py-1.5 rounded-md text-xs font-bold ${
                     item.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                     item.status === 'Pending' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-red-50 text-red-700 border-red-200'
@@ -611,7 +611,7 @@ export default function ActivityLog() {
         ))
       )}
 
-      {/* MODAL PILIH PERIODE EXPORT (BULANAN / TAHUNAN) UNTUK LAPORAN OPNAME */}
+      {}
       {isExportModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 animate-in zoom-in-95 duration-200">
@@ -624,15 +624,15 @@ export default function ActivityLog() {
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 mb-1">Jenis Rekap</label>
                 <div className="grid grid-cols-2 gap-2">
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => setExportType('bulanan')}
                     className={`py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${exportType === 'bulanan' ? 'bg-[#00664b] text-white border-[#00664b]' : 'bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100'}`}
                   >
                     Bulanan
                   </button>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => setExportType('tahunan')}
                     className={`py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${exportType === 'tahunan' ? 'bg-[#00664b] text-white border-[#00664b]' : 'bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100'}`}
                   >

@@ -1,25 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { X, Save, Upload, Image as ImageIcon } from 'lucide-react';
 import { supabase } from '../../../../supabaseClient';
-import toast from 'react-hot-toast'; 
+import toast from 'react-hot-toast';
 
 export default function TambahItem({ onClose, onSuccess }) {
   const today = new Date().toISOString().split('T')[0];
 
-  const [formData, setFormData] = useState({ 
-    name: '', 
-    category: '', 
-    stock: '', 
+  const [formData, setFormData] = useState({
+    name: '',
+    category: '',
+    stock: '',
     location: '',
     date: today,
-    image: null 
+    image: null
   });
 
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [kategoriList, setKategoriList] = useState([]);
 
-  // Fetch Kategori dari Database
+
   useEffect(() => {
     const fetchKategori = async () => {
       const { data, error } = await supabase
@@ -39,7 +39,7 @@ export default function TambahItem({ onClose, onSuccess }) {
     fetchKategori();
   }, []);
 
-  // 🔥 Logika Otomatis Kapital di Setiap Awal Kata (Title Case)
+
   const handleNameChange = (e) => {
     const val = e.target.value;
     const titleCase = val
@@ -47,7 +47,7 @@ export default function TambahItem({ onClose, onSuccess }) {
       .split(' ')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
-    
+
     setFormData({ ...formData, name: titleCase });
   };
 
@@ -64,13 +64,13 @@ export default function TambahItem({ onClose, onSuccess }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    
+
     const toastId = toast.loading('Menyimpan barang baru...');
 
     try {
       const trimmedName = formData.name.trim();
 
-      // 🔥 Cek Duplikasi Nama Barang
+
       const { data: existingItems, error: checkError } = await supabase
         .from('items')
         .select('name')
@@ -81,14 +81,14 @@ export default function TambahItem({ onClose, onSuccess }) {
         throw new Error(`Barang dengan nama "${trimmedName}" sudah terdaftar!`);
       }
 
-      const dateCode = new Date().toISOString().slice(0, 10).replace(/-/g, ''); 
+      const dateCode = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       const idPrefix = `BRG-${dateCode}-`;
 
-      // Cek ID urut berdasarkan hari ini
+
       const { data: lastItems, error: fetchError } = await supabase
         .from('items')
         .select('id')
-        .ilike('id', `${idPrefix}%`) 
+        .ilike('id', `${idPrefix}%`)
         .order('id', { ascending: false })
         .limit(1);
 
@@ -96,22 +96,22 @@ export default function TambahItem({ onClose, onSuccess }) {
 
       let nextSequence = 1;
       if (lastItems && lastItems.length > 0) {
-        const lastId = lastItems[0].id; 
-        const lastThreeDigits = lastId.split('-').pop(); 
+        const lastId = lastItems[0].id;
+        const lastThreeDigits = lastId.split('-').pop();
         const lastNumber = parseInt(lastThreeDigits, 10);
-        
+
         if (!isNaN(lastNumber)) {
-          nextSequence = lastNumber + 1; 
+          nextSequence = lastNumber + 1;
         }
       }
 
       const formattedSequence = String(nextSequence).padStart(3, '0');
-      const generatedId = `${idPrefix}${formattedSequence}`; 
+      const generatedId = `${idPrefix}${formattedSequence}`;
 
       const jumlahStok = parseInt(formData.stock) || 0;
       let imageUrl = null;
 
-      // 🔥 Upload Gambar (Jika Ada)
+
       if (formData.image) {
         const file = formData.image;
         const fileExt = file.name.split('.').pop();
@@ -119,7 +119,7 @@ export default function TambahItem({ onClose, onSuccess }) {
         const filePath = `${fileName}`;
 
         const { error: uploadError } = await supabase.storage
-          .from('items-bucket') 
+          .from('items-bucket')
           .upload(filePath, file);
 
         if (uploadError) throw new Error(`Gagal upload foto: ${uploadError.message}`);
@@ -131,7 +131,7 @@ export default function TambahItem({ onClose, onSuccess }) {
         imageUrl = publicURLData.publicUrl;
       }
 
-      // 🔥 1. Insert ke tabel items
+
       const { error: itemError } = await supabase
         .from('items')
         .insert([
@@ -150,7 +150,7 @@ export default function TambahItem({ onClose, onSuccess }) {
 
       if (itemError) throw new Error(`Gagal simpan item: ${itemError.message}`);
 
-      // 🔥 2. Catat stok awal ke tabel stock_in
+
       if (jumlahStok > 0) {
         const { error: stockInError } = await supabase
           .from('stock_in')
@@ -163,25 +163,25 @@ export default function TambahItem({ onClose, onSuccess }) {
           ]);
 
         if (stockInError) throw new Error(`Gagal simpan stock_in: ${stockInError.message}`);
-        
-        // 🔥 3. Insert ke activity_logs
+
+
         let activeUser = {};
         try {
           activeUser = JSON.parse(localStorage.getItem('userProfile')) || JSON.parse(localStorage.getItem('userSession')) || {};
         } catch (err) {}
-        
+
         const username = activeUser?.namaLengkap || activeUser?.name || 'Admin Gudang';
 
         const { error: logError } = await supabase
           .from('activity_logs')
           .insert([
             {
-              transaction_id: `IN-${generatedId}`, 
+              transaction_id: `IN-${generatedId}`,
               requester: username,
               item_name: trimmedName,
               qty: jumlahStok,
               type: 'Masuk',
-              status: 'Approved', // 🔥 UDAH DIGANTI JADI APPROVED BIAR MATCH SAMA FILTER
+              status: 'Approved',
               date: formData.date
             }
           ]);
@@ -190,13 +190,13 @@ export default function TambahItem({ onClose, onSuccess }) {
       }
 
       toast.success(`Barang "${trimmedName}" berhasil ditambahkan!`, { id: toastId });
-      
+
       if (onSuccess) onSuccess();
       onClose();
 
     } catch (error) {
       console.error('Gagal menyimpan:', error.message);
-      toast.error(error.message, { id: toastId, duration: 8000 }); 
+      toast.error(error.message, { id: toastId, duration: 8000 });
     } finally {
       setLoading(false);
     }
@@ -205,7 +205,7 @@ export default function TambahItem({ onClose, onSuccess }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-xl rounded-xl shadow-2xl border border-zinc-200 overflow-hidden animate-in zoom-in-95 duration-200">
-        
+
         <div className="p-5 border-b flex justify-between items-center bg-zinc-50/50">
           <div>
             <h3 className="text-lg font-bold text-zinc-900">Tambah Item Baru</h3>
@@ -217,35 +217,35 @@ export default function TambahItem({ onClose, onSuccess }) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          
+
           <div>
             <label className="block text-sm font-semibold text-zinc-700 mb-1">Nama Barang</label>
-            <input 
-              type="text" 
-              required 
-              placeholder="Contoh: Lampu Studio Ringlight" 
+            <input
+              type="text"
+              required
+              placeholder="Contoh: Lampu Studio Ringlight"
               value={formData.name}
-              onChange={handleNameChange} // Menggunakan fungsi kapital otomatis
-              className="w-full px-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] focus:bg-white" 
+              onChange={handleNameChange}
+              className="w-full px-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] focus:bg-white"
               maxLength={50}
             />
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-zinc-700 mb-1">Lokasi Rak/Penyimpanan</label>
-            <input 
-              type="text" 
+            <input
+              type="text"
               placeholder="Contoh: Rak A-01"
               value={formData.location}
               onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-              className="w-full px-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] focus:bg-white text-zinc-700" 
+              className="w-full px-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b] focus:bg-white text-zinc-700"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-zinc-700 mb-1">Kategori</label>
-              <select 
+              <select
                 required
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
@@ -254,24 +254,24 @@ export default function TambahItem({ onClose, onSuccess }) {
                 <option value="" disabled>Pilih Kategori...</option>
                 {kategoriList.map((kat, index) => (
                   <option key={index} value={kat.name}>
-                    {kat.name} 
+                    {kat.name}
                   </option>
                 ))}
               </select>
             </div>
             <div>
               <label className="block text-sm font-semibold text-zinc-700 mb-1">Jumlah Stok Awal</label>
-              <input 
-                type="number" 
-                required 
+              <input
+                type="number"
+                required
                 min="0"
                 value={formData.stock}
                 onChange={(e) => {
                   const val = parseInt(e.target.value, 10);
                   setFormData({ ...formData, stock: isNaN(val) ? '' : (val < 0 ? 0 : val) });
                 }}
-                placeholder="0" 
-                className="w-full px-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b]" 
+                placeholder="0"
+                className="w-full px-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b]"
               />
             </div>
           </div>
@@ -279,7 +279,7 @@ export default function TambahItem({ onClose, onSuccess }) {
           <div>
             <label className="block text-sm font-semibold text-zinc-700 mb-1">Foto Barang</label>
             <div className="relative mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-zinc-300 border-dashed rounded-xl hover:border-[#00664b] transition-colors bg-zinc-50 hover:bg-zinc-100/50 group cursor-pointer overflow-hidden">
-              
+
               <input
                 type="file"
                 accept="image/*"
@@ -314,7 +314,7 @@ export default function TambahItem({ onClose, onSuccess }) {
               <Save size={16} /> {loading ? 'Mengunggah & Menyimpan...' : 'Simpan Data'}
             </button>
           </div>
-          
+
         </form>
       </div>
     </div>

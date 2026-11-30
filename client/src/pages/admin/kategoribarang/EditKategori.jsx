@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Check } from 'lucide-react';
-import toast from 'react-hot-toast'; // 🔥 Import Toast
+import toast from 'react-hot-toast';
 
 export default function EditKategori({ categoryData, onClose, onSave }) {
   const [formData, setFormData] = useState({ id: '', name: '', description: '', deleted_at: null });
@@ -11,20 +11,20 @@ export default function EditKategori({ categoryData, onClose, onSave }) {
         id: categoryData.id || '',
         name: categoryData.name || '',
         description: categoryData.description || '',
-        deleted_at: categoryData.deleted_at || null 
+        deleted_at: categoryData.deleted_at || null
       });
     }
   }, [categoryData]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave(formData); 
+    onSave(formData);
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-xl rounded-xl shadow-2xl border border-zinc-200 overflow-hidden animate-in zoom-in-95 duration-200">
-        
+
         <div className="p-5 border-b flex justify-between items-center bg-zinc-50/50">
           <div>
             <h3 className="text-lg font-bold text-zinc-900">Ubah Detail Kategori</h3>

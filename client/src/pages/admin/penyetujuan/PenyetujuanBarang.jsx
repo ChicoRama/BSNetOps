@@ -2,7 +2,7 @@ import html2pdf from 'html2pdf.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, CheckSquare, X, Check, MoreVertical, Download, X as CloseIcon } from 'lucide-react';
 import TemplateDokumenA4 from '../../user/permintaan/TemplateDokumenA4';
-import { supabase } from '../../../../supabaseClient'; 
+import { supabase } from '../../../../supabaseClient';
 import toast from 'react-hot-toast';
 
 export default function PenyetujuanBarang() {
@@ -24,14 +24,14 @@ export default function PenyetujuanBarang() {
 
     const handleRealtimeUpdate = (payload) => {
       console.log('Realtime mendeteksi perubahan di tabel:', payload.table);
-      
+
       if (debounceTimer.current) {
         clearTimeout(debounceTimer.current);
       }
-      
+
       debounceTimer.current = setTimeout(() => {
         fetchRequestsFromSupabase(true);
-      }, 800); 
+      }, 800);
     };
 
     const channel = supabase
@@ -78,7 +78,7 @@ export default function PenyetujuanBarang() {
 
       if (error) throw error;
 
-      // 🔥 1. Ambil data user_roles (Ambil username dan nama_lengkap agar lebih presisi)
+
       const { data: usersData } = await supabase
         .from('user_roles')
         .select('username, nama_lengkap, unit_kerja');
@@ -97,7 +97,7 @@ export default function PenyetujuanBarang() {
             let latestStock = 0;
 
             if (allMasterItems && allMasterItems.length > 0) {
-              const matchedItem = allMasterItems.find(m => 
+              const matchedItem = allMasterItems.find(m =>
                 (item.kode_barang && (m.id == item.kode_barang || m.kode_barang == item.kode_barang || m.kode_item == item.kode_barang)) ||
                 (item.nama_barang && m.name && m.name.trim().toLowerCase() === item.nama_barang.trim().toLowerCase())
               );
@@ -111,14 +111,14 @@ export default function PenyetujuanBarang() {
               idItem: item.id,
               namaBarang: item.nama_barang,
               kodeBarang: item.kode_barang || '-',
-              stokGudang: latestStock, 
+              stokGudang: latestStock,
               jmlDiminta: item.jumlah_diminta,
               jmlDisetujui: item.jumlah_disetujui ?? item.jumlah_diminta,
               remark: item.remark || ''
             };
           });
 
-          // 🔥 2. Pencocokan kebal huruf besar/kecil & spasi (Anti-Gagal)
+
           const reqName = (req.nama_pemohon || '').trim().toLowerCase();
           const matchedUser = usersData?.find(u => {
             const uName = (u.username || '').trim().toLowerCase();
@@ -131,7 +131,7 @@ export default function PenyetujuanBarang() {
           return {
             id: req.id,
             pemohon: req.nama_pemohon,
-            unitKerja: unitKerja, // 🔥 Simpan Unit Kerja
+            unitKerja: unitKerja,
             unit: req.unit,
             tanggal: req.tanggal,
             status: req.status,
@@ -152,7 +152,7 @@ export default function PenyetujuanBarang() {
     }
   };
 
-  // 🔥 Filter dengan dukungan pencarian Unit Kerja
+
   const filteredRequests = requests.filter(req =>
     req.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
     req.pemohon.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -171,7 +171,7 @@ export default function PenyetujuanBarang() {
         if (item.idItem === idItem) {
           let val = parseInt(newQty) || 0;
           const maxAllowed = Math.min(item.jmlDiminta, item.stokGudang);
-          
+
           if (val > maxAllowed) val = maxAllowed;
           if (val < 0) val = 0;
 
@@ -185,7 +185,7 @@ export default function PenyetujuanBarang() {
 
   const handleRemarkChange = (idItem, newRemark) => {
     setSelectedRequest((prev) => {
-      const updatedItems = prev.items.map(item => 
+      const updatedItems = prev.items.map(item =>
         item.idItem === idItem ? { ...item, remark: newRemark } : item
       );
       return { ...prev, items: updatedItems };
@@ -195,27 +195,27 @@ export default function PenyetujuanBarang() {
   const handleApproveAndHandover = async () => {
     const isExceedingStock = selectedRequest.items.some(item => item.jmlDisetujui > item.stokGudang);
     const isExceedingRequest = selectedRequest.items.some(item => item.jmlDisetujui > item.jmlDiminta);
-    
+
     if (isExceedingStock) {
-      toast.error("Gagal: Ada barang yang jumlah disetujuinya melebihi stok gudang saat ini!"); 
+      toast.error("Gagal: Ada barang yang jumlah disetujuinya melebihi stok gudang saat ini!");
       return;
     }
-    
+
     if (isExceedingRequest) {
-      toast.error("Gagal: Jumlah disetujui tidak boleh melebihi jumlah yang diminta pemohon!"); 
+      toast.error("Gagal: Jumlah disetujui tidak boleh melebihi jumlah yang diminta pemohon!");
       return;
     }
 
     const todayStr = new Date().toLocaleDateString('id-ID');
-    const toastId = toast.loading('Memproses persetujuan...'); 
+    const toastId = toast.loading('Memproses persetujuan...');
 
     try {
       const { error: reqError } = await supabase
         .from('requests')
-        .update({ 
-          status: 'Menunggu Manager', 
-          is_diserahkan: true, 
-          tanggal_diserahkan: todayStr 
+        .update({
+          status: 'Menunggu Manager',
+          is_diserahkan: true,
+          tanggal_diserahkan: todayStr
         })
         .eq('id', selectedRequest.id);
 
@@ -232,10 +232,10 @@ export default function PenyetujuanBarang() {
       }
 
       toast.success(`Permintaan ${selectedRequest.id} disetujui & diteruskan ke Manager!`, { id: toastId });
-      
+
       setIsModalOpen(false);
       setSelectedRequest(null);
-      fetchRequestsFromSupabase(); 
+      fetchRequestsFromSupabase();
 
     } catch (error) {
       console.error('Gagal memperbarui status penyerahan:', error.message);
@@ -247,7 +247,7 @@ export default function PenyetujuanBarang() {
     const element = printRef.current;
     if (!element) return;
     setIsExporting(true);
-    
+
     const toastId = toast.loading('Menyiapkan file PDF...');
 
     const opt = {
@@ -261,7 +261,7 @@ export default function PenyetujuanBarang() {
     html2pdf().set(opt).from(element).save().then(() => {
       setIsExporting(false);
       setIsMenuOpen(false);
-      toast.success('PDF berhasil diunduh!', { id: toastId }); 
+      toast.success('PDF berhasil diunduh!', { id: toastId });
     }).catch((err) => {
       console.error("Error:", err);
       setIsExporting(false);
@@ -272,7 +272,7 @@ export default function PenyetujuanBarang() {
 
   const isApprovedByManager = selectedRequest?.status?.toLowerCase() === 'selesai';
   const isHandedOverByAdmin = selectedRequest?.isDiserahkan === true;
-  
+
   const isPendingApproval = selectedRequest?.status?.toLowerCase() === 'menunggu';
 
   const qrAdmin = isHandedOverByAdmin ? `https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=Disetujui_Oleh_Admin_Mas_Agus_ID:${selectedRequest?.id}` : null;
@@ -280,7 +280,7 @@ export default function PenyetujuanBarang() {
 
   const mappedFormData = selectedRequest ? {
     divisi: selectedRequest.unit,
-    unitKerja: selectedRequest.unitKerja, // 🔥 Dikirimkan juga ke template Bon
+    unitKerja: selectedRequest.unitKerja,
     alasanDibutuhkan: selectedRequest.keteranganPemohon,
     namaLengkap: selectedRequest.pemohon,
     status: selectedRequest.status,
@@ -305,8 +305,8 @@ export default function PenyetujuanBarang() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300 relative">
-      
-      {/* HEADER */}
+
+      {}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-white">Penyetujuan & Penyerahan Barang</h2>
@@ -314,21 +314,21 @@ export default function PenyetujuanBarang() {
         </div>
       </div>
 
-      {/* SEARCH BAR */}
+      {}
       <div className="flex bg-white p-4 rounded-xl shadow-md border border-zinc-200/80">
         <div className="flex-1 relative flex items-center">
           <Search size={18} className="absolute left-3 text-zinc-400" />
-          <input 
-            type="text" 
-            value={searchQuery} 
+          <input
+            type="text"
+            value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari ID, Pemohon, Unit Kerja, atau Cabang..." 
+            placeholder="Cari ID, Pemohon, Unit Kerja, atau Cabang..."
             className="w-full pl-10 pr-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b]"
           />
         </div>
       </div>
 
-      {/* TABEL DATA */}
+      {}
       <div className="bg-white border border-zinc-200/80 rounded-xl shadow-md overflow-hidden">
         <table className="w-full text-sm text-left">
           <thead className="bg-[#58a27d] text-white text-xs uppercase font-semibold">
@@ -350,28 +350,28 @@ export default function PenyetujuanBarang() {
               filteredRequests.map((req) => (
                 <tr key={req.id} className="hover:bg-zinc-50/40 transition-colors">
                   <td className="p-4 font-mono text-xs font-bold text-zinc-900">{req.id}</td>
-                  
-                  {/* 🔥 Tambahan Unit Kerja di bawah Nama Pemohon */}
+
+                  {}
                   <td className="p-4">
                     <div className="flex flex-col">
                       <span className="font-bold text-zinc-800 break-words">{req.pemohon}</span>
                       <span className="text-[10px] text-zinc-500 font-bold mt-0.5">{req.unitKerja !== '-' ? req.unitKerja : ''}</span>
                     </div>
                   </td>
-                  
+
                   <td className="p-4 text-zinc-600">{req.unit}</td>
                   <td className="p-4 text-zinc-600">{req.tanggal}</td>
                   <td className="p-4 text-center">
                     <span className={`px-2.5 py-1.5 rounded-md text-[10px] uppercase font-bold tracking-wider border ${
                       req.status === 'menunggu' ? 'bg-orange-50 text-orange-600 border-orange-100' :
-                      req.status === 'Menunggu Manager' ? 'bg-blue-50 text-blue-600 border-blue-100' : 
+                      req.status === 'Menunggu Manager' ? 'bg-blue-50 text-blue-600 border-blue-100' :
                       req.status === 'Ditolak' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-gray-50 text-gray-600 border-gray-200'
                     }`}>
                       {req.status}
                     </span>
                   </td>
                   <td className="p-4 flex justify-center">
-                    <button 
+                    <button
                       onClick={() => handleReview(req)}
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-[#00664b] text-white hover:bg-[#00553e] rounded-lg text-xs font-semibold shadow-md transition-all cursor-pointer"
                     >
@@ -385,11 +385,11 @@ export default function PenyetujuanBarang() {
         </table>
       </div>
 
-      {/* MODAL ADJUSTMENT & PERSETUJUAN */}
+      {}
       {isModalOpen && selectedRequest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
-            
+
             <div className="px-6 py-4 border-b border-zinc-200 flex justify-between items-center bg-white">
               <div>
                 <h2 className="text-lg font-bold text-gray-800">Proses Penyetujuan & Penyerahan Barang</h2>
@@ -401,12 +401,12 @@ export default function PenyetujuanBarang() {
             </div>
 
             <div className="p-6 overflow-y-auto flex-1 bg-zinc-50/50">
-              
+
               <div className="mb-6 bg-white p-5 rounded-xl border border-zinc-200 shadow-sm flex flex-col md:flex-row justify-between gap-6">
                 <div className="flex-1">
                   <h3 className="text-sm font-bold text-gray-800 mb-3 border-b border-zinc-100 pb-2">Informasi Pemohon</h3>
-                  
-                  {/* 🔥 Grid Detail Pemohon (Update Tambah Unit Kerja) */}
+
+                  {}
                   <div className="grid grid-cols-[140px_minmax(0,1fr)] gap-y-2 text-sm text-gray-700">
                     <span className="font-medium text-zinc-500">Nama Lengkap</span><span className="font-bold text-zinc-900">: {selectedRequest.pemohon}</span>
                     <span className="font-medium text-zinc-500">Unit Kerja</span><span className="font-bold text-zinc-900">: {selectedRequest.unitKerja}</span>
@@ -417,9 +417,9 @@ export default function PenyetujuanBarang() {
                 </div>
 
                 <div className="flex flex-col items-center justify-center p-3 border-2 border-dashed border-zinc-200 rounded-lg bg-zinc-50/50 min-w-[130px]">
-                  <img 
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(`Requested by ${selectedRequest.pemohon}`)}`} 
-                    alt="QR Pemohon" 
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(`Requested by ${selectedRequest.pemohon}`)}`}
+                    alt="QR Pemohon"
                     className="w-16 h-16 mix-blend-multiply opacity-90"
                   />
                   <span className="text-[10px] text-zinc-500 font-mono mt-1 font-bold">TTD Pemohon</span>
@@ -427,9 +427,9 @@ export default function PenyetujuanBarang() {
 
                 <div className={`flex flex-col items-center justify-center p-3 border-2 border-dashed rounded-lg min-w-[130px] ${selectedRequest.isDiserahkan ? 'border-emerald-300 bg-emerald-50/50' : 'border-zinc-200 bg-zinc-100 opacity-60'}`}>
                   {selectedRequest.isDiserahkan ? (
-                    <img 
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(`Approved & Handed over by Agus (Admin GA)`)}`} 
-                      alt="QR Admin Agus" 
+                    <img
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(`Approved & Handed over by Agus (Admin GA)`)}`}
+                      alt="QR Admin Agus"
                       className="w-16 h-16 mix-blend-multiply opacity-90"
                     />
                   ) : (
@@ -440,7 +440,7 @@ export default function PenyetujuanBarang() {
               </div>
 
               <h3 className="font-bold text-gray-800 mb-3 text-sm">Penyesuaian Barang</h3>
-              
+
               <div className="border border-zinc-200 rounded-xl overflow-hidden bg-white shadow-sm">
                 <table className="w-full text-left text-sm border-collapse">
                   <thead className="bg-[#58a27d] text-white text-xs uppercase font-semibold">
@@ -466,23 +466,23 @@ export default function PenyetujuanBarang() {
                         </td>
                         <td className="p-3 text-center font-bold text-zinc-600">{item.jmlDiminta}</td>
                         <td className="p-3">
-                          <input 
-                            type="number" 
+                          <input
+                            type="number"
                             min="0"
                             max={Math.min(item.jmlDiminta, item.stokGudang)}
                             value={item.jmlDisetujui}
                             onChange={(e) => handleQtyChange(item.idItem, e.target.value)}
-                            disabled={!isPendingApproval} 
+                            disabled={!isPendingApproval}
                             className="w-full px-3 py-1.5 border border-zinc-300 rounded-lg text-sm text-center bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-[#00664b]/40 disabled:opacity-60 disabled:bg-zinc-200"
                           />
                         </td>
                         <td className="p-3">
-                          <input 
-                            type="text" 
+                          <input
+                            type="text"
                             placeholder="Alasan penyesuaian..."
                             value={item.remark}
                             onChange={(e) => handleRemarkChange(item.idItem, e.target.value)}
-                            disabled={!isPendingApproval} 
+                            disabled={!isPendingApproval}
                             className="w-full px-3 py-1.5 border border-zinc-300 rounded-lg text-xs bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-[#00664b]/40 disabled:opacity-60 disabled:bg-zinc-200"
                           />
                         </td>
@@ -495,15 +495,15 @@ export default function PenyetujuanBarang() {
 
             <div className="px-6 py-4 border-t border-zinc-200 bg-white flex justify-between items-center rounded-b-2xl">
               <div className="flex space-x-3 w-full justify-end">
-                <button 
+                <button
                   onClick={() => setShowBonPreview(true)}
                   className="px-5 py-2 border border-[#00664b] text-[#00664b] bg-white hover:bg-[#e7f0ec] font-semibold rounded-lg text-sm transition-colors shadow-sm cursor-pointer"
                 >
                   Lihat Bon Permintaan
                 </button>
-                
+
                 {isPendingApproval && (
-                  <button 
+                  <button
                     onClick={handleApproveAndHandover}
                     className="px-5 py-2 bg-[#00664b] hover:bg-[#00553e] text-white font-semibold rounded-lg text-sm transition-colors shadow-md flex items-center justify-center cursor-pointer"
                   >
@@ -517,11 +517,11 @@ export default function PenyetujuanBarang() {
         </div>
       )}
 
-      {/* MODAL PREVIEW BON */}
+      {}
       {showBonPreview && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95 duration-200">
           <div className="bg-zinc-200 rounded-2xl shadow-2xl flex flex-col w-full max-w-4xl max-h-[95vh] overflow-hidden relative">
-            
+
             <div className="px-6 py-4 bg-white border-b border-zinc-300 flex justify-between items-center z-20 shadow-sm">
               <h2 className="text-lg font-bold text-gray-800">Preview Bon Barang</h2>
               <div className="flex items-center gap-3">
@@ -538,13 +538,13 @@ export default function PenyetujuanBarang() {
                 <button onClick={() => { setShowBonPreview(false); setIsMenuOpen(false); }} className="p-1.5 text-zinc-400 hover:text-red-500 rounded-lg cursor-pointer"><CloseIcon size={20} /></button>
               </div>
             </div>
-            
+
             <div className="flex-1 overflow-auto p-8 flex justify-center bg-zinc-200">
               <div className="shadow-lg border border-zinc-300 bg-white">
-                <TemplateDokumenA4 
+                <TemplateDokumenA4
                   ref={printRef}
-                  formData={mappedFormData} 
-                  daftarBarang={mappedDaftarBarang} 
+                  formData={mappedFormData}
+                  daftarBarang={mappedDaftarBarang}
                   adminData={mappedAdminData}
                 />
               </div>

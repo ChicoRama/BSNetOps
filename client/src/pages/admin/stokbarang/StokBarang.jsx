@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Edit3, Trash2, Search, ArrowLeft, XCircle, AlertTriangle, RefreshCw, Download, Calendar } from 'lucide-react';
 import TambahItem from './TambahItem';
 import EditItem from './EditItem';
-import { supabase } from '../../../../supabaseClient'; 
+import { supabase } from '../../../../supabaseClient';
 import toast from 'react-hot-toast';
 import { generateLaporanExcel } from './TemplateLaporanExcel';
 
@@ -11,7 +11,7 @@ export default function StokBarang({ role = 'admin' }) {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
-  
+
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -21,9 +21,9 @@ export default function StokBarang({ role = 'admin' }) {
   const [sortOrder, setSortOrder] = useState('none');
 
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  const [exportType, setExportType] = useState('bulanan'); 
-  const [exportMonth, setExportMonth] = useState(new Date().getMonth()); 
-  const [exportYear, setExportYear] = useState(new Date().getFullYear()); 
+  const [exportType, setExportType] = useState('bulanan');
+  const [exportMonth, setExportMonth] = useState(new Date().getMonth());
+  const [exportYear, setExportYear] = useState(new Date().getFullYear());
 
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false, title: '', message: '', type: 'danger', onConfirm: () => {}
@@ -92,11 +92,11 @@ export default function StokBarang({ role = 'admin' }) {
     });
   };
 
-  // 🔥 Fungsi Export Laporan Opname (Dilengkapi Error Checker)
+
   const exportLaporanOpname = async () => {
-    setIsExportModalOpen(false); 
+    setIsExportModalOpen(false);
     const toastId = toast.loading('Menyiapkan rekapitulasi stok yang cantik...');
-    
+
     try {
       let startOfPeriod, endOfPeriod, namaPeriode;
 
@@ -114,15 +114,15 @@ export default function StokBarang({ role = 'admin' }) {
 
       if (validItems.length === 0) {
         toast.error(`Data kosong di ${namaPeriode.replace('_', ' ')}.`, { id: toastId });
-        return; 
+        return;
       }
 
-      // 🔥 Tarik Log Keluar (Request)
+
       const { data: reqData, error: reqErr } = await supabase.from('request_items').select(`kode_barang, jumlah_diminta, jumlah_disetujui, requests (status)`).gte('created_at', startOfPeriod).lte('created_at', endOfPeriod);
       if (reqErr) throw new Error(`Tabel request bermasalah: ${reqErr.message}`);
       const validReqData = reqData || [];
 
-      // 🔥 Tarik Log Masuk (Stock In)
+
       const { data: inData, error: inErr } = await supabase.from('stock_in').select('kode_barang, jumlah_masuk').gte('created_at', startOfPeriod).lte('created_at', endOfPeriod);
       if (inErr) throw new Error(`Tabel stock_in bermasalah: ${inErr.message}`);
       const validInData = inData || [];
@@ -133,11 +133,11 @@ export default function StokBarang({ role = 'admin' }) {
           if (status.includes('setuju') || status.includes('selesai') || status.includes('approve')) {
              return sum + Number(curr.jumlah_disetujui ?? curr.jumlah_diminta ?? 0);
           }
-          return sum; 
+          return sum;
         }, 0);
 
         const totalMasuk = validInData.filter(r => r.kode_barang === item.id).reduce((sum, curr) => sum + Number(curr.jumlah_masuk || 0), 0);
-        
+
         const stokSekarang = Number(item.stock || 0);
         const stokAwal = stokSekarang - totalMasuk + totalKeluar;
 
@@ -155,8 +155,8 @@ export default function StokBarang({ role = 'admin' }) {
 
       await generateLaporanExcel(opnameData, namaPeriode, toastId);
 
-    } catch (error) { 
-      toast.error(`Gagal Laporan: ${error.message}`, { id: toastId, duration: 6000 }); 
+    } catch (error) {
+      toast.error(`Gagal Laporan: ${error.message}`, { id: toastId, duration: 6000 });
     }
   };
 
@@ -173,7 +173,7 @@ export default function StokBarang({ role = 'admin' }) {
 
   return (
     <div className="space-y-4 md:space-y-6 animate-in fade-in duration-300 relative px-2 md:px-0">
-      
+
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           {showTrash && (
@@ -200,7 +200,7 @@ export default function StokBarang({ role = 'admin' }) {
                 <Trash2 size={16} />
               </button>
             )}
-            
+
             {isAdmin && !showTrash && (
               <button onClick={() => setIsAddOpen(true)} className="flex-[2] sm:flex-none flex items-center justify-center gap-2 bg-[#00664b] text-white px-3.5 md:px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold shadow-md hover:bg-[#00553e] transition-all cursor-pointer">
                 <Plus size={16} /> Tambah Item Baru
@@ -312,8 +312,8 @@ export default function StokBarang({ role = 'admin' }) {
         </div>
       )}
 
-      {/* MODAL KONFIRMASI MODERN */}
-      {confirmModal.isOpen && ( 
+      {}
+      {confirmModal.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-zinc-200 overflow-hidden animate-in zoom-in-95 duration-200">
             <div className="p-5 md:p-6 text-center space-y-3">
@@ -328,9 +328,9 @@ export default function StokBarang({ role = 'admin' }) {
               <button onClick={confirmModal.onConfirm} className={`px-5 py-2 text-xs font-bold text-white rounded-xl shadow-md transition-all active:scale-95 cursor-pointer ${confirmModal.type === 'danger' ? 'bg-red-600 hover:bg-red-700' : 'bg-[#00664b] hover:bg-[#00553e]'}`}>Ya, Lanjutkan</button>
             </div>
           </div>
-        </div> 
+        </div>
       )}
-      
+
       {isAddOpen && <TambahItem onClose={() => setIsAddOpen(false)} onSuccess={() => { setIsAddOpen(false); fetchItems(); }} />}
       {isEditOpen && <EditItem itemData={selectedItem} onClose={() => setIsEditOpen(false)} onSuccess={() => { setIsEditOpen(false); fetchItems(); }} />}
     </div>

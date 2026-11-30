@@ -1,34 +1,34 @@
 import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
-import { supabase } from '../../../../supabaseClient'; 
+import { supabase } from '../../../../supabaseClient';
 import toast from 'react-hot-toast';
 import { FaCloudUploadAlt, FaMagic, FaCheckCircle } from 'react-icons/fa';
 
 export default function ImportPegawai() {
   const [isLoading, setIsLoading] = useState(false);
-  const [step, setStep] = useState(1); // 1: Upload, 2: Review AI Mapping
-  
+  const [step, setStep] = useState(1);
+
   const [rawExcelData, setRawExcelData] = useState([]);
   const [aiMapping, setAiMapping] = useState({});
 
-  // 🔥 1. OTAK PINTAR (SMART MAPPER) UNTUK MENEBAK KOLOM
+
   const guessColumn = (headerName) => {
-    const text = headerName.toLowerCase().replace(/[^a-z0-9]/g, ''); 
-    
+    const text = headerName.toLowerCase().replace(/[^a-z0-9]/g, '');
+
     if (text.includes('mail') || text.includes('surel')) return 'email';
     if (text.includes('nama') || text.includes('name') || text.includes('lengkap')) return 'name';
     if (text.includes('role') || text.includes('peran') || text.includes('hakakses') || text.includes('jabatan') || text.includes('level')) return 'role';
-    
-    // 🔥 Deteksi Unit Kerja
+
+
     if (text.includes('kerja') || text.includes('departemen') || text.includes('dept')) return 'unit_kerja';
-    
+
     if (text.includes('unit') || text.includes('divisi') || text.includes('cabang') || text.includes('penempatan')) return 'unit';
     if (text.includes('nip') || text.includes('nik') || text.includes('id') || text.includes('nomor')) return 'staff_id';
-    
-    return null; 
+
+    return null;
   };
 
-  // 🔥 2. BACA EXCEL & JALANKAN AI
+
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -42,26 +42,26 @@ export default function ImportPegawai() {
         const data = new Uint8Array(event.target.result);
         const workbook = XLSX.read(data, { type: 'array' });
         const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-        
+
         const jsonData = XLSX.utils.sheet_to_json(worksheet);
-        
+
         if (jsonData.length === 0) throw new Error("Excel Kosong");
 
         const headers = Object.keys(jsonData[0]);
         let mappingResult = {};
-        
+
         headers.forEach(header => {
           const guessedField = guessColumn(header);
           if (guessedField) {
-            mappingResult[guessedField] = header; 
+            mappingResult[guessedField] = header;
           }
         });
 
         setRawExcelData(jsonData);
         setAiMapping(mappingResult);
-        
+
         toast.success("Analisa selesai!", { id: toastId });
-        setStep(2); 
+        setStep(2);
       } catch (err) {
         toast.error("Gagal membaca file. Pastikan formatnya benar.", { id: toastId });
       } finally {
@@ -72,7 +72,7 @@ export default function ImportPegawai() {
     reader.readAsArrayBuffer(file);
   };
 
-  // 🔥 3. PROSES MENTRANSLATE DATA & KIRIM KE EDGE FUNCTION
+
   const executeImport = async () => {
     if (!aiMapping.email) {
       toast.error("Sistem tidak menemukan kolom Email/Surel di file Anda!");
@@ -88,7 +88,7 @@ export default function ImportPegawai() {
         name: aiMapping.name ? row[aiMapping.name] : row[aiMapping.email].split('@')[0],
         role: aiMapping.role ? row[aiMapping.role] : 'user',
         unit: aiMapping.unit ? row[aiMapping.unit] : 'Belum Ditentukan',
-        unit_kerja: aiMapping.unit_kerja ? row[aiMapping.unit_kerja] : 'Belum Ditentukan', // 🔥 Format Unit Kerja
+        unit_kerja: aiMapping.unit_kerja ? row[aiMapping.unit_kerja] : 'Belum Ditentukan',
         staff_id: aiMapping.staff_id ? row[aiMapping.staff_id] : `BSN-AUTO-${Math.floor(Math.random()*1000)}`
       }));
 
@@ -99,7 +99,7 @@ export default function ImportPegawai() {
       if (functionError) throw functionError;
 
       const sukses = responseData.results.filter(r => r.status === 'Berhasil').length;
-      
+
       toast.success(
         (t) => (
           <div>
@@ -109,7 +109,7 @@ export default function ImportPegawai() {
         ),
         { id: toastId, duration: 5000 }
       );
-      
+
       setStep(1);
       setRawExcelData([]);
       setAiMapping({});
@@ -127,7 +127,7 @@ export default function ImportPegawai() {
         <FaMagic className="text-yellow-500" /> Smart Import Pegawai
       </h1>
 
-      {/* TAHAP 1: UPLOAD */}
+      {}
       {step === 1 && (
         <div className="bg-white p-8 rounded-xl shadow-sm border border-slate-200 max-w-2xl text-center">
           <div className="w-20 h-20 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
@@ -137,24 +137,24 @@ export default function ImportPegawai() {
           <p className="text-sm text-slate-500 mb-6 px-4">
             Upload file Excel dari HRD. Sistem <b>Smart-Mapping</b> kami akan otomatis mencari mana kolom Nama, Email, NIP, Divisi, dan Unit Kerja tanpa perlu format khusus!
           </p>
-          
+
           <label className={`
             relative cursor-pointer bg-[#00634b] text-white px-8 py-3 rounded-lg text-sm font-bold shadow-md hover:bg-[#004d3a] transition active:scale-95 inline-block
             ${isLoading ? 'opacity-70 pointer-events-none' : ''}
           `}>
             {isLoading ? "AI Sedang Bekerja..." : "Pilih File Excel (.xlsx)"}
-            <input 
-              type="file" 
-              accept=".xlsx, .xls" 
-              className="hidden" 
-              onChange={handleFileUpload} 
+            <input
+              type="file"
+              accept=".xlsx, .xls"
+              className="hidden"
+              onChange={handleFileUpload}
               disabled={isLoading}
             />
           </label>
         </div>
       )}
 
-      {/* TAHAP 2: REVIEW AI MAPPING */}
+      {}
       {step === 2 && (
         <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 max-w-3xl animate-in fade-in zoom-in-95 duration-300">
           <h2 className="font-bold text-lg mb-2 flex items-center gap-2 text-indigo-700">
@@ -164,7 +164,7 @@ export default function ImportPegawai() {
             Sistem kami mendeteksi kolom berikut dari file Anda. Pastikan data tersebut benar sebelum diimport (Total {rawExcelData.length} baris).
           </p>
 
-          {/* TABEL PREVIEW */}
+          {}
           <div className="border border-slate-200 rounded-lg overflow-hidden mb-6">
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-50 border-b border-slate-200">
@@ -179,7 +179,7 @@ export default function ImportPegawai() {
                   { id: 'name', label: 'Nama Pegawai' },
                   { id: 'staff_id', label: 'NIP / ID Staff' },
                   { id: 'unit', label: 'Unit / Cabang' },
-                  { id: 'unit_kerja', label: 'Unit Kerja' }, // 🔥 Tabel Preview Unit Kerja
+                  { id: 'unit_kerja', label: 'Unit Kerja' },
                   { id: 'role', label: 'Hak Akses / Role' },
                 ].map(item => (
                   <tr key={item.id}>

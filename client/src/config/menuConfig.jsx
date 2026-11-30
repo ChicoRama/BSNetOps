@@ -1,11 +1,11 @@
 import React from 'react';
-import { 
-  LayoutDashboard, 
-  Package, 
-  Users, 
-  CheckSquare, 
-  PlusCircle, 
-  Boxes, 
+import {
+  LayoutDashboard,
+  Package,
+  Users,
+  CheckSquare,
+  PlusCircle,
+  Boxes,
   History,
   FileText,
   ActivityIcon,
@@ -28,8 +28,8 @@ export const menuConfig = {
   ],
   user: [
     { name: 'Dashboard', icon: <LayoutDashboard size={20}/> },
-    { name: 'Aset', icon: <Package size={20}/> }, 
-    { name: 'Ajukan Permintaan', icon: <FileText size={20}/> }, 
-    { name: 'Riwayat Permintaan', icon: <History size={20}/> }, 
+    { name: 'Aset', icon: <Package size={20}/> },
+    { name: 'Ajukan Permintaan', icon: <FileText size={20}/> },
+    { name: 'Riwayat Permintaan', icon: <History size={20}/> },
   ]
 };

@@ -9,7 +9,7 @@ export default function ResetPassword() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const [userData, setUserData] = useState(null);
 
   const [form, setForm] = useState({
@@ -26,21 +26,21 @@ export default function ResetPassword() {
   useEffect(() => {
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       if (!session) {
         navigate("/login", { replace: true });
         return;
       }
 
       let profile = JSON.parse(localStorage.getItem("userProfile"));
-      
+
       if (!profile) {
         const { data: roleData } = await supabase
           .from('user_roles')
           .select('*')
           .eq('email', session.user.email)
           .single();
-          
+
         if (roleData) {
           profile = {
             email: roleData.email,
@@ -50,7 +50,7 @@ export default function ResetPassword() {
           localStorage.setItem("userProfile", JSON.stringify(profile));
         }
       }
-      
+
       setUserData(profile);
     };
 
@@ -69,7 +69,7 @@ export default function ResetPassword() {
 
     let newError = { password: "", confirmPassword: "", general: "" };
 
-    // VALIDASI
+
     if (!form.password) newError.password = "Password baru wajib diisi";
     else if (form.password.length < 6) newError.password = "Password minimal 6 karakter";
     else if (form.password === "12345678") newError.password = "Jangan gunakan password default!";
@@ -95,7 +95,7 @@ export default function ResetPassword() {
           .from('user_roles')
           .update({ is_first_login: false })
           .eq('email', user.email);
-          
+
         if (dbError) console.error("Gagal update is_first_login:", dbError);
       }
 
@@ -124,7 +124,7 @@ export default function ResetPassword() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-slate-100 text-slate-900">
-      {/* BACKGROUND */}
+      {}
       <div
         className="absolute inset-0 scale-105 bg-cover bg-center blur-sm"
         style={{ backgroundImage: "url('./images/landingpage-bg.jpeg')" }}
@@ -134,7 +134,7 @@ export default function ResetPassword() {
       <section className="relative z-10 flex min-h-screen items-center justify-center px-6">
         <div className="relative w-full max-w-[420px] rounded-3xl bg-white px-8 py-8 shadow-2xl animate-in zoom-in-95 duration-300">
 
-          {/* TITLE */}
+          {}
           <div className="mb-6 mt-2 text-center">
             <h1 className="text-2xl font-bold text-[#00634b]">
               Buat Password Baru
@@ -145,14 +145,14 @@ export default function ResetPassword() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            
+
             {error.general && (
               <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-center text-sm font-semibold text-red-600">
                 {error.general}
               </div>
             )}
 
-            {/* PASSWORD BARU */}
+            {}
             <div className="relative">
               <label className="mb-1.5 block text-xs font-bold text-slate-800">
                 Password Baru
@@ -177,7 +177,7 @@ export default function ResetPassword() {
               )}
             </div>
 
-            {/* KONFIRMASI PASSWORD */}
+            {}
             <div className="relative">
               <label className="mb-1.5 block text-xs font-bold text-slate-800">
                 Konfirmasi Password Baru
@@ -202,7 +202,7 @@ export default function ResetPassword() {
               )}
             </div>
 
-            {/* SUBMIT BUTTON */}
+            {}
             <button
               type="submit"
               disabled={isLoading}

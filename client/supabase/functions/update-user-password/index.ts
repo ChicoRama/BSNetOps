@@ -14,7 +14,7 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    
+
     if (!supabaseUrl || !supabaseServiceKey) {
       throw new Error("Server Environment Variables (URL/ServiceKey) belum diset!")
     }
@@ -32,13 +32,13 @@ serve(async (req) => {
 
     const cleanEmail = email.trim().toLowerCase()
 
-    // 🔥 CARI USER LANGSUNG BERDASARKAN EMAIL DI AUTH (TANPA BATASAN LIST)
-    // Catatan: Sebagian versi supabase-js menggunakan getUserByEmail atau listUsers dengan filter.
-    // Kita gunakan cara paling aman dengan mencari user via listUsers dengan parameter tambahan atau mencocokkan UUID jika ada.
-    // Alternatif paling aman di Deno v2:
+
+
+
+
     const { data: userData, error: findError } = await supabaseAdmin.auth.admin.listUsers({
       page: 1,
-      perPage: 1000 // Tarik sampai 1000 user pertama biar tidak terlewat
+      perPage: 1000
     })
 
     if (findError) throw findError
@@ -51,7 +51,7 @@ serve(async (req) => {
 
     console.log(`User ditemukan! ID: ${userToUpdate.id}, Mengupdate password...`)
 
-    // 🔥 PAKSA UPDATE PASSWORD BERDASARKAN ID USER YANG KETEMU
+
     const { data, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
       userToUpdate.id,
       { password: newPassword }

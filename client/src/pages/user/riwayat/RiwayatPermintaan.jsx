@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Clock, CheckCircle2, XCircle, PackageCheck, Eye, ArrowLeft, FileText, Download, MoreVertical, X as CloseIcon } from 'lucide-react';
 import html2pdf from 'html2pdf.js';
-import TemplateDokumenA4 from '../permintaan/TemplateDokumenA4'; 
-import { supabase } from '../../../../supabaseClient'; 
-import toast from 'react-hot-toast'; 
+import TemplateDokumenA4 from '../permintaan/TemplateDokumenA4';
+import { supabase } from '../../../../supabaseClient';
+import toast from 'react-hot-toast';
 
 export default function RiwayatPermintaan() {
   const printRef = useRef();
@@ -11,7 +11,7 @@ export default function RiwayatPermintaan() {
   const [loading, setLoading] = useState(true);
   const [selectedLaporanId, setSelectedLaporanId] = useState(null);
 
-  // State untuk Preview Bon & Export PDF
+
   const [showBonPreview, setShowBonPreview] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -36,8 +36,8 @@ export default function RiwayatPermintaan() {
   }, []);
 
   const fetchUserRequests = async (isBackground = false) => {
-    if (!isBackground) setLoading(true); 
-    
+    if (!isBackground) setLoading(true);
+
     try {
       const activeUser = JSON.parse(localStorage.getItem('userProfile')) || JSON.parse(localStorage.getItem('userSession'));
       const activeEmail = activeUser?.email || activeUser?.mail || '';
@@ -70,7 +70,7 @@ export default function RiwayatPermintaan() {
       if (error) throw error;
 
       if (data) {
-        const filteredData = activeEmail 
+        const filteredData = activeEmail
           ? data.filter(req => req.email_pemohon === activeEmail)
           : [];
 
@@ -85,7 +85,7 @@ export default function RiwayatPermintaan() {
           } else if (dbStatus === 'ditolak') {
             currentStatus = 'Rejected';
           } else if (dbStatus === 'selesai') {
-            currentStatus = allItemsReceived ? 'Completed' : 'Approved'; 
+            currentStatus = allItemsReceived ? 'Completed' : 'Approved';
           }
 
           const itemPriorities = req.request_items.map(i => i.prioritas || 'Rendah');
@@ -98,17 +98,17 @@ export default function RiwayatPermintaan() {
             tgl: req.tanggal,
             pemohon: req.nama_pemohon,
             unit: req.unit || '',
-            statusDb: req.status, 
+            statusDb: req.status,
             isDiserahkan: req.is_diserahkan || false,
             tanggalDiserahkan: req.tanggal_diserahkan || '',
             keperluan: req.keperluan || '-',
             prioritasUtama: mainPriority,
-            status: currentStatus, 
+            status: currentStatus,
             items: req.request_items.map(item => {
               let sItem = 'Pending';
               if (dbStatus === 'ditolak') sItem = 'Rejected';
               else if (dbStatus === 'selesai') {
-                sItem = item.is_received ? 'Received' : 'Approved'; 
+                sItem = item.is_received ? 'Received' : 'Approved';
               }
 
               return {
@@ -275,10 +275,10 @@ export default function RiwayatPermintaan() {
           </div>
         ) : (
           <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-            {/* HEADER DETAIL */}
+            {}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 md:p-5 bg-[#58a27d] text-white">
               <div className="flex items-center gap-3 md:gap-4">
-                <button 
+                <button
                   onClick={() => setSelectedLaporanId(null)}
                   className="p-1.5 bg-white/20 hover:bg-white/30 text-white rounded-lg transition-colors cursor-pointer shrink-0"
                 >
@@ -294,8 +294,8 @@ export default function RiwayatPermintaan() {
                 </div>
               </div>
 
-              {/* TOMBOL LIHAT BON */}
-              <button 
+              {}
+              <button
                 onClick={() => setShowBonPreview(true)}
                 className="w-full sm:w-auto px-4 py-2 bg-white text-[#00664b] hover:bg-zinc-100 text-xs font-bold rounded-xl transition-all shadow-sm cursor-pointer flex items-center justify-center gap-2"
               >
@@ -303,7 +303,7 @@ export default function RiwayatPermintaan() {
               </button>
             </div>
 
-            {/* TABEL RINCIAN BARANG */}
+            {}
             <div className="p-4 md:p-6">
               <h4 className="text-xs font-bold text-zinc-500 mb-3 md:mb-4 uppercase tracking-wider">Rincian Barang yang Diajukan</h4>
               <div className="overflow-x-auto border border-zinc-200 rounded-lg">
@@ -349,17 +349,17 @@ export default function RiwayatPermintaan() {
         )}
       </div>
 
-      {/* MODAL PREVIEW BON & DOWNLOAD PDF */}
+      {}
       {showBonPreview && activeLaporan && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 md:p-4 animate-in fade-in zoom-in-95 duration-200">
           <div className="bg-zinc-200 rounded-2xl shadow-2xl flex flex-col w-full max-w-4xl max-h-[90vh] overflow-hidden relative">
-            
+
             <div className="px-4 md:px-6 py-3 md:py-4 bg-white border-b border-zinc-300 flex justify-between items-center z-20 shadow-sm shrink-0">
               <h2 className="text-sm md:text-lg font-bold text-gray-800">Preview Bon Barang</h2>
-              
+
               <div className="flex items-center gap-2 md:gap-3">
                 <div className="relative">
-                  <button 
+                  <button
                     onClick={() => setIsMenuOpen(!isMenuOpen)}
                     className="p-1.5 text-zinc-600 hover:bg-zinc-100 rounded-lg transition-colors cursor-pointer"
                   >
@@ -368,7 +368,7 @@ export default function RiwayatPermintaan() {
 
                   {isMenuOpen && (
                     <div className="absolute right-0 mt-2 w-40 bg-white border border-zinc-200 rounded-xl shadow-lg py-1.5 z-30 animate-in fade-in zoom-in-95 duration-150">
-                      <button 
+                      <button
                         onClick={handleDownloadPDF}
                         disabled={isExporting}
                         className="w-full px-4 py-2 text-left text-xs font-semibold text-zinc-700 hover:bg-zinc-50 flex items-center gap-2 cursor-pointer"
@@ -380,23 +380,23 @@ export default function RiwayatPermintaan() {
                   )}
                 </div>
 
-                <button 
-                  onClick={() => { setShowBonPreview(false); setIsMenuOpen(false); }} 
+                <button
+                  onClick={() => { setShowBonPreview(false); setIsMenuOpen(false); }}
                   className="p-1.5 text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                 >
                   <CloseIcon size={18} className="md:w-5 md:h-5" />
                 </button>
               </div>
             </div>
-            
-            {/* Area Preview dengan Scroll (Horizontal & Vertikal) */}
+
+            {}
             <div className="flex-1 overflow-auto p-4 md:p-8 flex justify-center bg-zinc-200">
               <div className="shadow-lg border border-zinc-300 bg-white overflow-x-auto w-full max-w-full">
                 <div className="min-w-[700px] bg-white p-2">
-                  <TemplateDokumenA4 
+                  <TemplateDokumenA4
                     ref={printRef}
-                    formData={mappedFormData} 
-                    daftarBarang={mappedDaftarBarang} 
+                    formData={mappedFormData}
+                    daftarBarang={mappedDaftarBarang}
                     adminData={mappedAdminData}
                   />
                 </div>

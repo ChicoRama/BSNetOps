@@ -54,7 +54,7 @@ export default function Bantuan() {
 
   return (
     <div className="w-full bg-white border border-slate-200 rounded-3xl shadow-xl shadow-slate-300/40 p-8 md:p-14">
-      
+
       <div className="mb-10 max-w-xl mx-auto">
         <div className="relative flex items-center bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm focus-within:border-[#00664b] focus-within:ring-4 focus-within:ring-[#00664b]/10 transition-all">
           <svg className="w-5 h-5 text-slate-400 shrink-0 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -71,14 +71,14 @@ export default function Bantuan() {
       </div>
 
       <div className="space-y-12">
-        
-        {/* Kontak IT Support */}
+
+        {}
         <section>
           <h2 className="text-lg font-bold text-slate-900 pb-2 mb-4 border-b-2 border-[#00664b]/15">
             Kontak Darurat (IT Support)
           </h2>
           <div className="grid md:grid-cols-2 gap-4">
-            <a 
+            <a
               href="mailto:chicoramadhan8@gmail.com"
               className="group p-5 bg-white border border-slate-200/80 rounded-2xl shadow-sm hover:shadow-md hover:border-emerald-300 transition-all flex items-start gap-4 cursor-pointer"
             >
@@ -93,7 +93,7 @@ export default function Bantuan() {
               </div>
             </a>
 
-            <a 
+            <a
               href="https://wa.me/6285157778659"
               target="_blank"
               rel="noopener noreferrer"
@@ -112,7 +112,7 @@ export default function Bantuan() {
           </div>
         </section>
 
-        {/* FAQ Section */}
+        {}
         <section>
           <div className="flex items-center justify-between flex-wrap gap-3 pb-2 mb-6 border-b-2 border-[#00664b]/15">
             <h2 className="text-lg font-bold text-slate-900">
@@ -136,7 +136,7 @@ export default function Bantuan() {
                     className="w-full flex justify-between items-center text-left gap-4 p-4 group rounded-xl hover:bg-slate-50 transition-colors cursor-pointer"
                   >
                     <span className="flex items-center gap-3">
-                      {/* Bulatan hijau #00664b seragam */}
+                      {}
                       <span className="w-2 h-2 rounded-full shrink-0 shadow-sm bg-[#00664b]" />
                       <span className="font-bold text-slate-700 text-sm group-hover:text-[#00664b] transition-colors">
                         {faq.q}

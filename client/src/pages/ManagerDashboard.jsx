@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid, LabelList } from 'recharts';
 import { ClipboardList, AlertTriangle, CheckSquare, ShieldAlert, Building2, Package } from 'lucide-react';
-import { supabase } from '../../supabaseClient'; 
+import { supabase } from '../../supabaseClient';
 import toast from 'react-hot-toast';
 
 const CustomLegend = (props) => {
@@ -16,11 +16,11 @@ const CustomLegend = (props) => {
 
         return (
           <div key={`item-${index}`} className="flex items-center gap-3 text-sm font-semibold">
-            <div 
+            <div
               className="w-6 h-6 rounded-[6px] border flex items-center justify-center p-[2px] shrink-0"
               style={{ borderColor: borderColor }}
             >
-              <div 
+              <div
                 className="w-4 h-4 rounded-[4px]"
                 style={{ backgroundColor: baseColor }}
               />
@@ -42,7 +42,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 
     return (
       <div className="bg-white border border-zinc-200 rounded-2xl shadow-[0_10px_25px_rgba(0,0,0,0.15)] p-4 w-64 text-zinc-800 opacity-100 flex flex-col select-none pointer-events-none">
-        
+
         <div className="flex items-center gap-2.5 pb-2.5 border-b border-zinc-100 w-full">
           <div className="w-7 h-7 rounded-lg bg-[#004d38] text-white flex items-center justify-center shadow-sm shrink-0">
             <Building2 size={15} />
@@ -89,40 +89,40 @@ export default function ManagerDashboard({ role = 'manager', setCurrentView}) {
     restock: 0
   });
 
-  // ==========================================
-  // 🔥 SUPABASE REALTIME DI-AKTIFKAN
-  // ==========================================
+
+
+
   useEffect(() => {
-    // 1. Tarik data pertama kali halaman dibuka
+
     fetchDashboardData();
 
-    // 2. Subscribe ke Supabase Realtime (Memantau semua perubahan di database)
+
     const dashboardChannel = supabase
       .channel('realtime-manager-dashboard')
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public' }, // Memantau semua tabel (requests & items)
+        { event: '*', schema: 'public' },
         (payload) => {
           console.log('Realtime Update Diterima di Manager Dashboard:', payload);
-          // Tarik ulang data secara diam-diam (isBackground = true)
+
           fetchDashboardData(true);
         }
       )
       .subscribe();
 
-    // 3. Bersihkan channel saat komponen ditutup
+
     return () => {
       supabase.removeChannel(dashboardChannel);
     };
   }, []);
 
-  // 🔥 Parameter isBackground ditambahkan
+
   const fetchDashboardData = async (isBackground = false) => {
-    // Hanya tampilkan loading screen jika bukan background refresh
+
     if (!isBackground) setLoading(true);
 
     try {
-      // 1. Ambil data Requests
+
       const { data: requestsData, error: reqError } = await supabase
         .from('requests')
         .select(`
@@ -137,7 +137,7 @@ export default function ManagerDashboard({ role = 'manager', setCurrentView}) {
 
       if (reqError) throw reqError;
 
-      // 2. 🔥 PERBAIKAN: Hanya panggil kolom 'stock' yang terbukti ada di tabel items-mu
+
       const { data: itemsData, error: itemError } = await supabase
         .from('items')
         .select('id, stock');
@@ -160,8 +160,8 @@ export default function ManagerDashboard({ role = 'manager', setCurrentView}) {
 
       requestsData?.forEach(req => {
         const dbStatus = (req.status || '').toLowerCase().trim();
-        
-        // Cek secara spesifik untuk Menunggu Manager (sama persis dengan logic di menu Approval)
+
+
         if (dbStatus === 'menunggu manager') {
           antreanCount++;
         }
@@ -193,7 +193,7 @@ export default function ManagerDashboard({ role = 'manager', setCurrentView}) {
         Keluar: unitMap[key].Keluar
       }));
 
-      // Menghitung jumlah kategori yang stoknya menipis
+
       itemsData?.forEach(item => {
         const currentStock = item.stock || 0;
         if (currentStock < 10) {
@@ -210,7 +210,7 @@ export default function ManagerDashboard({ role = 'manager', setCurrentView}) {
 
     } catch (error) {
       console.error('Gagal mengambil data dashboard:', error.message);
-      // Hindari munculin toast error kalau ini background proses
+
       if (!isBackground) toast.error('Gagal memuat data dashboard dari database!');
     } finally {
       if (!isBackground) setLoading(false);
@@ -219,14 +219,14 @@ export default function ManagerDashboard({ role = 'manager', setCurrentView}) {
 
   return (
     <div className="w-full space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 text-zinc-800">
-      
+
       <div>
         <h2 className="text-xl font-bold text-white tracking-tight">Manager Oversight Dashboard</h2>
         <p className="text-xs text-white font-normal mt-0.5">Ringkasan Analitik Distribusi Unit dan Status Urgensi Inventaris Global</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
+
         <div
         onClick={() => setCurrentView('approval-request')}
         className="bg-white p-6 border border-zinc-200/80 rounded-2xl shadow-sm border-l-4 border-l-amber-500 transition-all hover:scale-[1.01] cursor-pointer">
@@ -287,13 +287,13 @@ export default function ManagerDashboard({ role = 'manager', setCurrentView}) {
                 <YAxis stroke="#71717a" fontSize={12} tickLine={false} />
 
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: 'transparent' }} />
-                
+
                 <Legend verticalAlign="top" content={<CustomLegend />} />
-                
+
                 <Bar dataKey="Diminta" fill="#3b82f6" name="Barang Diminta" radius={[12, 12, 0, 0]}>
                   <LabelList dataKey="Diminta" position="top" fontSize={15} fill="#3b82f6" fontWeight="bold" />
                 </Bar>
-                
+
                 <Bar dataKey="Keluar" fill="#58a27d" name="Barang Keluar" radius={[12, 12, 0, 0]}>
                   <LabelList dataKey="Keluar" position="top" fontSize={15} fill="#58a27d" fontWeight="bold" />
                 </Bar>

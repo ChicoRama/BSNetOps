@@ -11,7 +11,7 @@ const STEPS = [
   { id: 3, label: 'Review & Submit' },
 ];
 
-// 🔥 Ambang batas frekuensi permintaan barang -> prioritas otomatis
+
 const BATAS_SEDANG = 20;
 const BATAS_TINGGI = 35;
 
@@ -50,7 +50,7 @@ export default function AjukanPermintaan({ setCurrentView }) {
     loadCart();
   }, []);
 
-  // Ambil keranjang (hasil pilihan dari halaman Aset), lengkapi stok terkini & prioritas otomatis
+
   const loadCart = async () => {
     setLoadingBarang(true);
     try {
@@ -99,7 +99,7 @@ export default function AjukanPermintaan({ setCurrentView }) {
     }
   };
 
-  // Simpan perubahan (jumlah/alasan) balik ke localStorage biar tetap sinkron
+
   const persistCart = (items) => {
     localStorage.setItem('selectedAssetData', JSON.stringify(
       items.map(item => ({ kodeAset: item.kodeAset, namaAset: item.namaAset, jumlah: item.jumlahDiminta, alasan: item.alasan }))
@@ -153,7 +153,7 @@ export default function AjukanPermintaan({ setCurrentView }) {
     setStep(3);
   };
 
-  // Generate ID permintaan format REQ-YYYYMMDD-XXX, konsisten dengan pola ID barang (BRG-...)
+
   const generateRequestId = async () => {
     const dateCode = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const idPrefix = `REQ-${dateCode}-`;
@@ -313,7 +313,7 @@ export default function AjukanPermintaan({ setCurrentView }) {
         <p className="text-xs text-white font-normal mt-0.5">Isi formulir untuk mengajukan permintaan aset kantor.</p>
       </div>
 
-      {/* STEPPER */}
+      {}
       {step <= 3 && (
         <div className="flex items-center justify-center gap-2 md:gap-4 py-1 flex-wrap">
           {STEPS.map((s, idx) => (
@@ -334,7 +334,7 @@ export default function AjukanPermintaan({ setCurrentView }) {
         </div>
       )}
 
-      {/* STEP 1: INFORMASI PEMOHON (AUTO-FILL DARI PROFIL) */}
+      {}
       {step === 1 && (
         <div className="bg-white border border-zinc-200/80 rounded-2xl shadow-sm p-4 md:p-6">
           <h3 className="text-base font-bold text-zinc-900 mb-4">Informasi Pemohon</h3>
@@ -360,7 +360,7 @@ export default function AjukanPermintaan({ setCurrentView }) {
         </div>
       )}
 
-      {/* STEP 2: DETAIL PERMINTAAN */}
+      {}
       {step === 2 && (
         <div className="bg-white border border-zinc-200/80 rounded-2xl shadow-sm p-4 md:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -448,7 +448,7 @@ export default function AjukanPermintaan({ setCurrentView }) {
         </div>
       )}
 
-      {/* STEP 3: REVIEW & SUBMIT */}
+      {}
       {step === 3 && (
         <div className="bg-white border border-zinc-200/80 rounded-2xl shadow-sm p-4 md:p-6">
           <h3 className="text-base font-bold text-zinc-900 mb-4">Review Permintaan</h3>
@@ -488,7 +488,7 @@ export default function AjukanPermintaan({ setCurrentView }) {
         </div>
       )}
 
-      {/* STEP 4: PREVIEW BON SETELAH SUBMIT */}
+      {}
       {step === 4 && submittedData && (
         <div className="bg-white border border-zinc-200/80 rounded-2xl shadow-sm overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 md:p-5 border-b border-zinc-100">

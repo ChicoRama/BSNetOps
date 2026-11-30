@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { FaXmark, FaEye, FaEyeSlash, FaWhatsapp } from "react-icons/fa6";
-import { useNavigate } from "react-router-dom"; 
-import { supabase } from "../../supabaseClient"; 
-import toast from "react-hot-toast"; 
+import { useNavigate } from "react-router-dom";
+import { supabase } from "../../supabaseClient";
+import toast from "react-hot-toast";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -13,13 +13,13 @@ export default function LoginPage() {
   const [form, setForm] = useState({
     username: "",
     password: "",
-    remember: false,  
+    remember: false,
   });
 
   const [error, setError] = useState({
-    username: "", 
+    username: "",
     password: "",
-    general: "", 
+    general: "",
   });
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export default function LoginPage() {
     setError({
       ...error,
       [name]: "",
-      general: "", 
+      general: "",
     });
   };
 
@@ -52,7 +52,7 @@ export default function LoginPage() {
         email: email,
         user_id: userId,
         ip_address: ip,
-        user_agent: navigator.userAgent 
+        user_agent: navigator.userAgent
       }]);
     } catch (err) {
       console.error("Gagal mencatat log login (bukan error fatal):", err);
@@ -61,7 +61,7 @@ export default function LoginPage() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    if (isLoading) return; 
+    if (isLoading) return;
 
     let newError = { username: "", password: "", general: "" };
 
@@ -71,11 +71,11 @@ export default function LoginPage() {
     setError(newError);
     if (newError.username || newError.password) return;
 
-    setIsLoading(true); 
+    setIsLoading(true);
 
-    // 🔥 Toast Loading bergaya normal (rounded standar 10px)
+
     const toastId = toast.loading(
-      <span className="text-sm font-bold text-zinc-700">Sedang masuk...</span>, 
+      <span className="text-sm font-bold text-zinc-700">Sedang masuk...</span>,
       {
         style: {
           borderRadius: '10px',
@@ -87,13 +87,13 @@ export default function LoginPage() {
     );
 
     const rawUsername = form.username.trim();
-    let loginEmail = rawUsername; 
+    let loginEmail = rawUsername;
 
     if (!rawUsername.includes('@')) {
       const { data: userLookup } = await supabase
         .from('user_roles')
         .select('email')
-        .ilike('username', rawUsername) 
+        .ilike('username', rawUsername)
         .maybeSingle();
 
       if (userLookup && userLookup.email) {
@@ -105,12 +105,12 @@ export default function LoginPage() {
 
     try {
       const { data: authData, error: supabaseError } = await supabase.auth.signInWithPassword({
-        email: loginEmail, 
+        email: loginEmail,
         password: form.password,
       });
 
       if (supabaseError) {
-        toast.dismiss(toastId); 
+        toast.dismiss(toastId);
         setError({ ...newError, general: "Nama Karyawan atau password yang Anda masukkan salah." });
         setIsLoading(false);
         return;
@@ -119,28 +119,28 @@ export default function LoginPage() {
       const { data: roleData, error: roleError } = await supabase
         .from('user_roles')
         .select('email, role, is_suspended, nama_lengkap, staff_id, unit, jabatan, no_telepon, is_first_login')
-        .eq('email', loginEmail) 
-        .maybeSingle(); 
+        .eq('email', loginEmail)
+        .maybeSingle();
 
       if (roleData && roleData.is_suspended === true) {
         await supabase.auth.signOut();
-        toast.dismiss(toastId); 
+        toast.dismiss(toastId);
         toast.error(
           (t) => (
             <div>
               <b className="text-red-700 font-bold text-sm">Akun Ditangguhkan!</b>
               <p className="text-xs mt-1 text-slate-600">Anda tidak memiliki akses ke dalam sistem. Silakan hubungi Admin.</p>
             </div>
-          ), 
+          ),
           { duration: 5000, icon: '⛔' }
         );
         setIsLoading(false);
-        return; 
+        return;
       }
 
-      let userRole = "user"; 
+      let userRole = "user";
       if (roleData && roleData.role) {
-        userRole = roleData.role.toLowerCase(); 
+        userRole = roleData.role.toLowerCase();
       }
 
       if (authData.session) {
@@ -148,7 +148,7 @@ export default function LoginPage() {
         localStorage.setItem("access_token", authData.session.access_token);
 
         if (form.remember) {
-          localStorage.setItem("rememberedUsername", rawUsername); 
+          localStorage.setItem("rememberedUsername", rawUsername);
         } else {
           localStorage.removeItem("rememberedUsername");
         }
@@ -158,21 +158,21 @@ export default function LoginPage() {
           namaLengkap: roleData?.nama_lengkap || roleData?.username || rawUsername,
           nipPegawai: roleData?.staff_id || "",
           divisi: roleData?.unit || "",
-          role: userRole,    
-          jabatan: roleData?.jabatan || userRole,  
+          role: userRole,
+          jabatan: roleData?.jabatan || userRole,
           noTelepon: roleData?.no_telepon || "",
-          is_first_login: roleData?.is_first_login ?? false 
+          is_first_login: roleData?.is_first_login ?? false
         };
         localStorage.setItem("userProfile", JSON.stringify(profileInfo));
 
         await catatLogin(loginEmail, authData.user?.id);
       }
 
-      // 🔥 Animasi Sukses Login (Toast Normal rounded 10px)
+
       toast.success(
         <span className="text-sm font-bold text-zinc-700">Login berhasil!</span>,
-        { 
-          id: toastId, 
+        {
+          id: toastId,
           duration: 2000,
           style: {
             borderRadius: '10px',
@@ -187,7 +187,7 @@ export default function LoginPage() {
         }
       );
 
-      // Jeda dikit biar animasinya keliatan
+
       setTimeout(() => {
         if (roleData?.is_first_login === true) {
           toast.success("Akun baru terdeteksi. Silakan ubah password Anda.", { duration: 4000 });
@@ -225,19 +225,19 @@ export default function LoginPage() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-slate-100 text-slate-900">
-      {/* BACKGROUND */}
+      {}
       <div
         className="absolute inset-0 scale-105 bg-cover bg-center blur-sm"
         style={{ backgroundImage: "url('./images/landingpage-bg.jpeg')" }}
       />
       <div className="absolute inset-0 bg-black/35" />
 
-      {/* LOGIN MODAL */}
+      {}
       {!showForgot && (
         <section className="relative z-10 flex min-h-screen items-center justify-center px-6">
           <div className="relative w-full max-w-[420px] rounded-3xl bg-white px-8 py-8 shadow-2xl animate-in zoom-in-95 duration-300">
 
-            {/* CLOSE */}
+            {}
             <button
               type="button"
               onClick={() => navigate("/")}
@@ -246,7 +246,7 @@ export default function LoginPage() {
               <FaXmark />
             </button>
 
-            {/* TITLE */}
+            {}
             <div className="mb-6 mt-2 text-center">
               <h1 className="text-2xl font-bold text-[#00634b]">
                 Selamat Datang!
@@ -256,7 +256,7 @@ export default function LoginPage() {
               </p>
             </div>
 
-            {/* FORM */}
+            {}
             <form onSubmit={handleLogin} className="space-y-4">
 
               {error.general && (
@@ -265,14 +265,14 @@ export default function LoginPage() {
                 </div>
               )}
 
-              {/* NAMA / USERNAME */}
+              {}
               <div>
                 <label className="mb-1.5 block text-xs font-bold text-slate-800">
                   Nama Karyawan
                 </label>
                 <input
-                  type="text" 
-                  name="username" 
+                  type="text"
+                  name="username"
                   value={form.username}
                   onChange={handleChange}
                   placeholder="Chico Diar Ramadhan"
@@ -285,7 +285,7 @@ export default function LoginPage() {
                 )}
               </div>
 
-              {/* PASSWORD */}
+              {}
               <div className="relative">
                 <label className="mb-1.5 block text-xs font-bold text-slate-800">
                   Password
@@ -312,7 +312,7 @@ export default function LoginPage() {
                 )}
               </div>
 
-              {/* REMEMBER + FORGOT */}
+              {}
               <div className="flex items-center justify-between text-xs pt-1 pb-2">
                 <label className="flex cursor-pointer items-center gap-2 font-semibold select-none text-slate-600 hover:text-slate-900 transition-colors">
                   <input
@@ -333,7 +333,7 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              {/* LOGIN BUTTON */}
+              {}
               <button
                 type="submit"
                 disabled={isLoading}
@@ -347,11 +347,11 @@ export default function LoginPage() {
         </section>
       )}
 
-      {/* FORGOT PASSWORD MODAL (UPDATE VIA WHATSAPP) */}
+      {}
       {showForgot && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-zinc-900/40 backdrop-blur-sm px-6 animate-in fade-in duration-200">
           <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200 text-center relative">
-            
+
             <button
               onClick={() => setShowForgot(false)}
               className="absolute top-4 right-4 cursor-pointer text-xl p-1.5 hover:bg-slate-100 rounded-xl text-slate-400 hover:text-red-500 transition-all"
@@ -374,14 +374,14 @@ export default function LoginPage() {
               </p>
             </div>
 
-            {/* 🔥 TOMBOL LINK WHATSAPP */}
+            {}
             <a
               href="https://wa.me/6285157778659"
-              target="_blank" 
-              rel="noopener noreferrer" 
+              target="_blank"
+              rel="noopener noreferrer"
               className="w-full flex items-center justify-center gap-2 cursor-pointer rounded-xl bg-[#00634b] py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg transition-all active:scale-95 hover:bg-[#004d3a]"
             >
-              <FaWhatsapp className="text-xl" /> 
+              <FaWhatsapp className="text-xl" />
               <span>Hubungi Admin</span>
             </a>
 

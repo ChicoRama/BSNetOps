@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Plus, Edit3, Trash2, Search, ArrowLeft, AlertTriangle } from 'lucide-react';
-import { supabase } from '../../../../supabaseClient'; 
+import { supabase } from '../../../../supabaseClient';
 import TambahKategori from './TambahKategori';
 import EditKategori from './EditKategori';
 import toast from 'react-hot-toast';
 import { useSupabaseRealtime } from '../../../hooks/useSupabaseRealtime';
 
 export default function KategoriBarang() {
-  // 🔥 Data kategori sekarang otomatis realtime
+
   const { data: categories, refetch } = useSupabaseRealtime('categories', '*', {
     orderBy: 'created_at',
     ascending: false,
@@ -19,7 +19,7 @@ export default function KategoriBarang() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showTrash, setShowTrash] = useState(false);
 
-  // 🔥 State untuk Modal Konfirmasi Custom
+
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     title: '',
@@ -39,27 +39,27 @@ export default function KategoriBarang() {
       const { data: existingCats, error: checkError } = await supabase
         .from('categories')
         .select('name, deleted_at')
-        .ilike('name', newCategory.name); 
+        .ilike('name', newCategory.name);
 
       if (checkError) throw checkError;
 
       if (existingCats && existingCats.length > 0) {
         const isTrashed = existingCats.some(cat => cat.deleted_at !== null);
-        
+
         if (isTrashed) {
           toast.error(`Kategori "${newCategory.name}" ada di dalam Trash. Restore terlebih dahulu!`, { id: toastId, duration: 5000 });
         } else {
           toast.error(`Kategori "${newCategory.name}" sudah ada dan aktif.`, { id: toastId });
         }
-        return; 
+        return;
       }
 
       const { error } = await supabase.from('categories').insert([newCategory]);
       if (error) throw error;
-      
+
       toast.success(`Kategori "${newCategory.name}" berhasil ditambahkan!`, { id: toastId });
       refetch();
-      setIsAddOpen(false); 
+      setIsAddOpen(false);
 
     } catch (error) {
       console.error("Gagal menambah kategori:", error.message);
@@ -73,7 +73,7 @@ export default function KategoriBarang() {
       .from('categories')
       .update({ name: updated.name, description: updated.description })
       .eq('id', updated.id);
-      
+
     if (error) {
       toast.error("Gagal update: " + error.message, { id: toastId });
     } else {
@@ -101,7 +101,7 @@ export default function KategoriBarang() {
             .from('categories')
             .update({ deleted_at: new Date().toISOString() })
             .eq('id', id);
-            
+
           if (error) throw error;
           toast.success(`Kategori "${name}" dipindahkan ke Trash.`, { id: toastId });
           refetch();
@@ -126,7 +126,7 @@ export default function KategoriBarang() {
         .from('categories')
         .update({ deleted_at: null })
         .eq('id', id);
-        
+
       if (error) throw error;
       toast.success(`Kategori "${name}" berhasil dipulihkan!`, { id: toastId });
       refetch();
@@ -146,7 +146,7 @@ export default function KategoriBarang() {
         const toastId = toast.loading('Mengecek status kategori...');
 
         try {
-          // 📍 1. SATPAM BERAKSI: Cek apakah kategori ini masih dipakai di tabel items
+
           const { count, error: checkError } = await supabase
             .from('items')
             .select('*', { count: 'exact', head: true })
@@ -154,19 +154,19 @@ export default function KategoriBarang() {
 
           if (checkError) throw checkError;
 
-          // 📍 2. LOGIKA PENOLAKAN: Kalau masih ada barang yang pakai kategori ini
+
           if (count && count > 0) {
             toast.error(
-              `TIDAK BISA DIHAPUS PERMANEN!\nKategori "${name}" masih terikat dengan barang (aktif/trash).`, 
+              `TIDAK BISA DIHAPUS PERMANEN!\nKategori "${name}" masih terikat dengan barang (aktif/trash).`,
               { id: toastId, duration: 5000 }
             );
-            setConfirmModal({ isOpen: false }); // Tutup modal
-            return; // 🛑 Hentikan proses eksekusi di sini!
+            setConfirmModal({ isOpen: false });
+            return;
           }
 
-          // 📍 3. KALAU AMAN: Lanjut eksekusi Hapus Permanen
-          toast.loading('Menghapus permanen...', { id: toastId }); 
-          
+
+          toast.loading('Menghapus permanen...', { id: toastId });
+
           const { error: deleteCatError } = await supabase
             .from('categories')
             .delete()
@@ -175,7 +175,7 @@ export default function KategoriBarang() {
           if (deleteCatError) throw deleteCatError;
 
           toast.success(`Kategori "${name}" berhasil dihapus permanen.`, { id: toastId });
-          refetch(); 
+          refetch();
           setConfirmModal({ isOpen: false });
 
         } catch (error) {
@@ -190,7 +190,7 @@ export default function KategoriBarang() {
     .filter(cat => (showTrash ? cat.deleted_at !== null : cat.deleted_at === null))
     .filter(cat =>
       cat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      cat.category_code?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      cat.category_code?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       cat.id?.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
@@ -225,9 +225,9 @@ export default function KategoriBarang() {
       <div className="flex bg-white p-4 rounded-xl shadow-md border border-zinc-200/80">
         <div className="flex-1 relative flex items-center">
           <Search size={18} className="absolute left-3 text-zinc-400" />
-          <input 
+          <input
             type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari kategori..." 
+            placeholder="Cari kategori..."
             className="w-full pl-10 pr-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:border-[#00664b]"
           />
         </div>
@@ -276,7 +276,7 @@ export default function KategoriBarang() {
         </table>
       </div>
 
-      {/* 🔥 MODAL KONFIRMASI CUSTOM */}
+      {}
       {confirmModal.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-zinc-200 overflow-hidden animate-in zoom-in-95 duration-200">
@@ -288,16 +288,16 @@ export default function KategoriBarang() {
               <p className="text-xs text-zinc-500 leading-relaxed px-2">{confirmModal.message}</p>
             </div>
             <div className="px-6 py-4 bg-zinc-50 border-t border-zinc-100 flex gap-3 justify-end">
-              <button 
-                type="button" 
-                onClick={() => setConfirmModal({ isOpen: false })} 
+              <button
+                type="button"
+                onClick={() => setConfirmModal({ isOpen: false })}
                 className="px-4 py-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-200/60 rounded-xl transition-colors cursor-pointer"
               >
                 Batal
               </button>
-              <button 
-                type="button" 
-                onClick={confirmModal.onConfirm} 
+              <button
+                type="button"
+                onClick={confirmModal.onConfirm}
                 className={`px-5 py-2 text-xs font-bold text-white rounded-xl shadow-md transition-all active:scale-95 cursor-pointer ${
                   confirmModal.type === 'danger' ? 'bg-red-600 hover:bg-red-700' : 'bg-[#00664b] hover:bg-[#00553e]'
                 }`}
