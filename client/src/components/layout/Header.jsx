@@ -1,24 +1,25 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Menu, Bell, LogOut, ChevronDown, CheckCircle2, XCircle, PackagePlus, TriangleAlert, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../../supabaseClient';
-
+import { supabase } from '../../../supabaseClient'; 
 
 const formatNotifDate = (dateString) => {
   if (!dateString) return '';
   const date = new Date(dateString);
   const day = date.getDate();
-  const month = date.toLocaleString('en-US', { month: 'short' }).toLowerCase();
+  const month = date.toLocaleString('en-US', { month: 'short' }).toLowerCase(); 
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
   return `${day} ${month}, ${hours}.${minutes}`;
 };
 
+const exactIlike = (value) => value.replace(/[\\%_]/g, (c) => `\\${c}`);
+
 export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-
+  
   const dropdownRef = useRef(null);
   const notifRef = useRef(null);
 
@@ -37,6 +38,7 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
     document.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('profileUpdated', fetchUserDataAndNotifs);
 
+    const pollTimer = setInterval(() => fetchUserDataAndNotifs(), 30000);
 
     const channel = supabase
       .channel('realtime-header-notifications')
@@ -45,6 +47,7 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
       .subscribe();
 
     return () => {
+      clearInterval(pollTimer);
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('profileUpdated', fetchUserDataAndNotifs);
       supabase.removeChannel(channel);
@@ -53,15 +56,20 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
 
   const fetchUserDataAndNotifs = async () => {
     try {
-      const activeUser = JSON.parse(localStorage.getItem('userProfile')) || JSON.parse(localStorage.getItem('userSession'));
-      const email = activeUser?.email || activeUser?.mail || '';
-
+      let activeUser = null;
+      try {
+        activeUser = JSON.parse(localStorage.getItem('userProfile')) || JSON.parse(localStorage.getItem('userSession'));
+      } catch {
+        activeUser = null;
+      }
+      const email = (activeUser?.email || activeUser?.mail || '').trim();
+      
       if (!email) return;
 
       const { data: profileData } = await supabase
         .from('user_roles')
         .select('username, avatar_url')
-        .eq('email', email)
+        .ilike('email', exactIlike(email))
         .maybeSingle();
 
       if (profileData) {
@@ -72,13 +80,14 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
         });
       }
 
-
       const { data: notifData, error: notifError } = await supabase
         .from('notifications')
         .select('*')
-        .eq('user_email', email)
+        .ilike('user_email', exactIlike(email))
         .order('created_at', { ascending: false })
         .limit(50);
+
+      if (notifError) console.error('Gagal memuat notifikasi:', notifError.message);
 
       let allNotifs = notifData && !notifError ? notifData : [];
 
@@ -88,16 +97,18 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
           .select('id, name, stock')
           .is('deleted_at', null);
 
+        if (itemsError) console.error('Gagal memuat stok untuk peringatan:', itemsError.message);
+
         if (itemsData && !itemsError) {
           const criticalItems = itemsData.filter(item => (parseInt(item.stock) || 0) < 5);
-
+          
           if (criticalItems.length > 0) {
             const stockAlertNotifs = criticalItems.map(item => ({
               id: `system-alert-stock-${item.id}`,
               title: 'Peringatan Stok Menipis!',
               message: `${item.name} kurang dari standar aman (<5)\nStok saat ini tersisa ${item.stock}`,
               type: 'alert',
-              is_read: false,
+              is_read: false, 
               created_at: new Date().toISOString()
             }));
 
@@ -121,13 +132,13 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
 
   const markAsRead = async (id) => {
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
-    if (typeof id === 'string' && id.startsWith('system-alert-stock')) return;
+    if (typeof id === 'string' && id.startsWith('system-alert-stock')) return; 
     await supabase.from('notifications').update({ is_read: true }).eq('id', id);
   };
 
   const markAllAsRead = async () => {
     setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
-    await supabase.from('notifications').update({ is_read: true }).eq('user_email', userProfile.email);
+    await supabase.from('notifications').update({ is_read: true }).ilike('user_email', exactIlike(userProfile.email));
   };
 
   const handleLogout = () => {
@@ -157,11 +168,11 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
         )}
         <img src="./logobsn.png" alt="Logo" className="h-8 w-auto" />
       </div>
-
+      
       <div className="flex items-center gap-4">
-        {}
+        {/* DROPDOWN NOTIFIKASI */}
         <div className="relative" ref={notifRef}>
-          <button
+          <button 
             onClick={() => { setNotifOpen(!notifOpen); setDropdownOpen(false); }}
             className="p-2 rounded-full hover:bg-white/10 transition-all relative cursor-pointer"
           >
@@ -175,8 +186,8 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
 
           {notifOpen && (
             <div className="absolute right-0 mt-3 w-[350px] bg-white border border-zinc-200 shadow-2xl rounded-xl p-0 overflow-hidden animate-in fade-in zoom-in-95 duration-150 z-50 text-zinc-700">
-
-              {}
+              
+              {/* HEADER NOTIFIKASI */}
               <div className="px-5 py-4 bg-white border-b border-zinc-200 flex items-center justify-between sticky top-0 z-10">
                 <div className="flex items-center gap-2">
                   <span className="text-[15px] font-bold text-zinc-900 tracking-tight">Notifikasi :</span>
@@ -184,7 +195,7 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
                     {role}
                   </span>
                 </div>
-
+                
                 <div className="flex items-center gap-4">
                   {unreadCount > 0 && (
                     <button onClick={markAllAsRead} className="text-xs font-semibold text-[#00664b] hover:text-[#004d38] cursor-pointer transition-colors">
@@ -194,39 +205,39 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
                 </div>
               </div>
 
-              {}
+              {/* DAFTAR NOTIFIKASI */}
               <div className="max-h-[400px] overflow-y-auto overflow-x-hidden">
                 {notifications.length === 0 ? (
                   <div className="p-8 text-center text-zinc-400 text-xs font-medium">Tidak ada notifikasi.</div>
                 ) : (
                   notifications.map((notif) => (
-                    <div
-                      key={notif.id}
+                    <div 
+                      key={notif.id} 
                       onClick={() => markAsRead(notif.id)}
                       className={`group relative overflow-hidden border-b border-zinc-100 last:border-b-0 p-4 flex cursor-pointer transition-colors ${
                         notif.type === 'alert' ? 'bg-[#ffedeb]' : 'bg-white'
                       } ${notif.is_read && notif.type !== 'alert' ? 'opacity-60' : ''}`}
                     >
-                      {}
+                      {/* Titik Biru (Unread) */}
                       <div className="w-4 flex items-start pt-1.5 justify-start shrink-0">
                         {!notif.is_read && (
                           <div className="w-1.5 h-1.5 bg-blue-600 rounded-full" />
                         )}
                       </div>
-
-                      {}
+                      
+                      {/* Ikon */}
                       <div className="shrink-0 mr-3 mt-0.5">
                         {renderNotifIcon(notif.type, notif.is_read)}
                       </div>
 
-                      {}
+                      {/* Konten Teks */}
                       <div className="flex-1 pr-6 flex flex-col justify-center">
                         <p className={`text-[14px] font-semibold leading-tight ${notif.type === 'alert' ? 'text-red-600' : (!notif.is_read ? 'text-zinc-900' : 'text-zinc-600')}`}>
-                          {notif.title}
+                          {notif.title ?? 'Notifikasi'}
                         </p>
-
+                        
                         <div className={`text-[12px] mt-0.5 leading-snug ${notif.type === 'alert' ? 'text-red-600' : (!notif.is_read ? 'text-zinc-600' : 'text-zinc-500')}`}>
-                          {notif.message.split('\n').map((line, index) => (
+                          {String(notif.message ?? '').split('\n').map((line, index) => (
                             <p key={index}>{line}</p>
                           ))}
                         </div>
@@ -236,8 +247,8 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
                         </p>
                       </div>
 
-                      {}
-                      <button
+                      {/* Tombol Silang (X) Merah muncul otomatis di Kanan Atas hanya saat kursor di-hover */}
+                      <button 
                         onClick={(e) => { e.stopPropagation(); deleteNotif(notif.id); }}
                         className="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-red-500 hover:bg-red-100 rounded-md p-0.5 cursor-pointer"
                         title="Hapus Notifikasi"
@@ -252,7 +263,7 @@ export default function Header({ isOpen, setIsOpen, role = 'admin' }) {
           )}
         </div>
 
-        {}
+        {/* DROPDOWN PROFIL HEADER */}
         <div className="relative" ref={dropdownRef}>
           <button onClick={() => { setDropdownOpen(!dropdownOpen); setNotifOpen(false); }} className="flex items-center gap-2 cursor-pointer group focus:outline-none text-white">
             <div className="h-8 w-8 rounded-full border border-white/40 overflow-hidden bg-[#478767] flex items-center justify-center font-bold text-xs shadow-sm">
